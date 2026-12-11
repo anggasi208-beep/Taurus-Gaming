@@ -1,38 +1,298 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101014">
-<title>TAURUS GAMING — Hiburan Gak Selalu Harus Mahal!!!</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAURUS GAMING - Billing</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0d0d11;--panel:#17171e;--muted:#a7a7b3;--red:#ef3434;--orange:#ff8a24;--line:#30303a}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-a{color:inherit;text-decoration:none}.wrap{width:min(1100px,92%);margin:auto}
-header{position:sticky;top:0;z-index:5;background:#101014ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0}.brand{font-weight:950;letter-spacing:1.5px;font-size:20px}.brand span{color:var(--red)}.links{display:flex;gap:20px;color:#ddd;font-size:14px}
-.hero{padding:76px 0 62px;background:radial-gradient(ellipse at 80% 20%,#6d1c1c55,transparent 42%),linear-gradient(135deg,#16161d,#0d0d11 65%)}
-.tag{display:inline-block;border:1px solid #773232;background:#391919;color:#ffaaaa;border-radius:30px;padding:6px 12px;font-size:12px;font-weight:800;letter-spacing:1px}
-h1{font-size:clamp(38px,7vw,68px);line-height:1.02;max-width:760px;margin:18px 0}h1 span{color:var(--red)}.lead{color:#c4c4ce;max-width:620px;font-size:18px}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{display:inline-block;padding:13px 18px;border-radius:10px;font-weight:850;background:linear-gradient(90deg,var(--red),#ff642e);color:white}.btn.alt{background:#22222b;border:1px solid #444452}
-section{padding:55px 0}.eyebrow{color:var(--orange);font-size:12px;font-weight:900;letter-spacing:2px}h2{font-size:30px;margin:7px 0 22px}.muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.card h3{margin:0 0 8px;font-size:20px}.price{font-size:30px;font-weight:950;color:#fff}.price small{font-size:13px;color:var(--muted);font-weight:500}
-table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:9px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:800}
-.unit{color:#ff8a8a;font-weight:900}.chips{display:flex;flex-wrap:wrap;gap:9px}.chip{background:#24242d;border:1px solid #3a3a46;border-radius:30px;padding:8px 12px;color:#ddd;font-size:14px}
-.hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hours div{background:#202029;border-radius:10px;padding:12px}
-.note{border-left:3px solid var(--orange);padding:12px 15px;background:#211b17;border-radius:0 10px 10px 0;color:#ddd}
-footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
-@media(max-width:650px){.links{gap:10px;font-size:12px}.grid,.hours{grid-template-columns:1fr}.hero{padding:58px 0 48px}section{padding:42px 0}}
+*{box-sizing:border-box}
+body{margin:0;background:#10131d;color:#f5f5f5;font-family:Arial,sans-serif}
+header{background:#191f30;padding:20px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:21px;margin:0;color:#65d6ff}
+main{max-width:1000px;margin:auto;padding:18px}
+.panel,.unit{background:#1b2233;border:1px solid #303b52;border-radius:13px;padding:17px;margin-bottom:15px}
+input,button{padding:13px;border-radius:8px;border:0;font-size:15px}
+input{width:100%;margin:7px 0;background:#fff;color:#111}
+button{background:#159bd1;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#45516b}
+button.danger{background:#d94c57}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.unit h3{margin-top:0}
+.status{color:#65e5a3;font-weight:bold}
+.busy{color:#ffcf68}
+.timer{font-size:25px;font-weight:bold;margin:15px 0}
+.muted{color:#aab4c8;font-size:13px}
+.hidden{display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+#message{padding:10px;color:#ffcf68}
 </style>
 </head>
 <body>
-<header><div class="wrap"><nav><a class="brand" href="#">TAURUS <span>GAMING</span></a><div class="links"><a href="#harga">Harga</a><a href="#fasilitas">Fasilitas</a><a href="#jadwal">Jadwal</a></div></nav></div></header>
+<header>
+  <h1>TAURUS GAMING</h1>
+  <button class="secondary" id="logout" onclick="logout()" hidden>Keluar</button>
+</header>
+
 <main>
-<section class="hero"><div class="wrap"><span class="tag">SEGERA BUKA</span><h1>HIBURAN GAK SELALU <span>HARUS MAHAL!!!</span></h1><p class="lead">Tempat main game bareng teman dan keluarga. Pilih unit favoritmu, cek harga, lalu hubungi admin untuk memastikan jadwal dan booking.</p><div class="actions"><a class="btn" href="#jadwal">LIHAT JADWAL KOSONG &amp; PEMBOOKINGAN</a><a class="btn alt" href="#harga">LIHAT HARGA</a></div></div></section>
-<section id="harga"><div class="wrap"><div class="eyebrow">DAFTAR TARIF</div><h2>Harga Rental</h2><div class="grid">
-<article class="card"><h3><span class="unit">PS3</span> — Unit A / B</h3><div class="price">Rp5.000 <small>/ jam</small></div><table><tr><td>30 menit</td><td>Rp2.500</td></tr><tr><td>1 jam</td><td>Rp5.000</td></tr><tr><td>3 jam</td><td>Rp14.000</td></tr><tr><td>4 jam</td><td>Rp17.000</td></tr><tr><td>5 jam atau lebih</td><td>Rp4.000/jam</td></tr></table></article>
-<article class="card"><h3><span class="unit">PS4</span> — Unit A / B</h3><div class="price">Rp8.000 <small>/ jam</small></div><table><tr><td>30 menit</td><td>Rp4.000</td></tr><tr><td>1 jam</td><td>Rp8.000</td></tr><tr><td>3 jam</td><td>Rp22.000</td></tr><tr><td>4 jam</td><td>Rp29.000</td></tr><tr><td>5 jam atau lebih</td><td>Rp7.000/jam</td></tr></table></article></div><p class="muted">Tarif malam mengikuti harga normal. Untuk durasi atau paket yang belum tercantum, tanyakan kepada admin.</p></div></section>
-<section id="jadwal"><div class="wrap"><div class="eyebrow">PILIH UNITMU</div><h2>Jadwal &amp; Booking</h2><div class="grid"><div class="card"><h3>4 Unit Tersedia</h3><p class="muted">PS3 Unit A · PS3 Unit B · PS4 Unit A · PS4 Unit B</p><p>Jadwal aktual dikonfirmasi langsung oleh admin melalui WhatsApp. Website ini belum menampilkan status slot secara langsung.</p><a class="btn" href="https://wa.me/6283113359440?text=Halo%20admin%20TAURUS%20GAMING%2C%20saya%20ingin%20cek%20jadwal%20dan%20booking.">CEK JADWAL VIA WHATSAPP</a></div><div class="card"><h3>Ketentuan Booking</h3><ul><li>DP minimal 50% dari total biaya.</li><li>Terlambat lebih dari 10 menit tanpa kabar, booking dianggap batal.</li><li>Jika batal atau tidak hadir tanpa konfirmasi, 50% DP dikembalikan dan 50% menjadi biaya pembatalan.</li><li>Jika ada keterlambatan, segera hubungi admin.</li></ul></div></div></div></section>
-<section id="fasilitas"><div class="wrap"><div class="eyebrow">MAIN LEBIH NYAMAN</div><h2>Fasilitas &amp; Game</h2><div class="chips"><span class="chip">TV pribadi setiap unit</span><span class="chip">Stik tambahan</span><span class="chip">Kipas angin</span><span class="chip">Wi-Fi</span><span class="chip">Game multiplayer</span><span class="chip">Jajanan &amp; minuman</span></div><div class="grid" style="margin-top:16px"><div class="card"><h3>Game Favorit</h3><p class="muted">Game sepak bola, GTA, God of War, dan berbagai game lainnya.</p></div><div class="card"><h3>Jajanan Ringan</h3><p class="muted">Jajanan Ringan untuk Menemani Setiap Detik Petualangan! Pesan langsung melalui WhatsApp admin.</p><a href="https://wa.me/6283113359440?text=Halo%20admin%2C%20saya%20ingin%20pesan%20jajanan%20atau%20minuman." style="color:#ff8a24;font-weight:800">Pesan lewat WhatsApp →</a></div></div></div></section>
-<section><div class="wrap"><div class="eyebrow">JAM OPERASIONAL</div><h2>Jam Buka</h2><div class="hours"><div><b>Senin–Kamis</b><br>07.30–17.30</div><div><b>Jumat</b><br>13.00–17.30</div><div><b>Sabtu–Minggu</b><br>07.30–17.30</div><div><b>Sesi malam</b><br>Hubungi admin terlebih dahulu</div></div><p class="note" style="margin-top:16px">Alamat: KP. Salakopi RT.003 RW.12 Desa/Kec. Haurwangi.</p></div></section>
-</main><footer><div class="wrap">© TAURUS GAMING · Hiburan Gak Selalu Harus Mahal!!!</div></footer>
-</body></html>
+<section id="login" class="panel">
+  <h2>Login Admin</h2>
+  <p class="muted">Masuk untuk mengelola rental PlayStation.</p>
+  <input id="email" type="email" placeholder="Email admin">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()" style="width:100%">MASUK</button>
+  <div id="loginMessage"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="panel">
+    <h2>Dashboard Billing</h2>
+    <p class="muted">TAURUS GAMING | Sistem Rental PS</p>
+    <div class="grid">
+      <div><div class="muted">Unit tersedia</div><h2 id="available">0</h2></div>
+      <div><div class="muted">Sedang bermain</div><h2 id="playing">0</h2></div>
+      <div><div class="muted">Pemasukan hari ini</div><h2 id="income">Rp0</h2></div>
+    </div>
+  </div>
+
+  <h2>Daftar Unit</h2>
+  <div id="units" class="grid"></div>
+
+  <div class="panel">
+    <h2>Riwayat Transaksi</h2>
+    <button class="secondary" onclick="loadHistory()">Muat ulang</button>
+    <div id="history" class="muted">Memuat transaksi...</div>
+  </div>
+</section>
+<div id="message"></div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://ltweonnjprthtubnmaex.supabase.co";
+const SUPABASE_ANON_KEY = "MASUKKAN_SB_PUBLISHABLE_KEY_DI_SINI";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let units = [];
+let sessions = [];
+let prices = [];
+let refreshTimer;
+
+const rupiah = n => "Rp" + Math.round(n).toLocaleString("id-ID");
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("loginMessage");
+
+  msg.textContent = "Memeriksa akun...";
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+
+  if(error){msg.textContent = error.message;return;}
+
+  const {data:admin,error:adminError} = await db
+    .from("admin_users").select("user_id")
+    .eq("user_id",data.user.id).maybeSingle();
+
+  if(adminError || !admin){
+    await db.auth.signOut();
+    msg.textContent = "Akun ini belum terdaftar sebagai admin.";
+    return;
+  }
+
+  showDashboard();
+}
+
+async function logout(){
+  clearInterval(refreshTimer);
+  await db.auth.signOut();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("logout").hidden=true;
+}
+
+function showDashboard(){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("logout").hidden=false;
+  refresh();
+  clearInterval(refreshTimer);
+  refreshTimer=setInterval(refresh,10000);
+}
+
+async function refresh(){
+  const [u,s,p] = await Promise.all([
+    db.from("ps_units").select("*").order("id"),
+    db.from("ps_sessions").select("*").eq("status","berjalan"),
+    db.from("ps_prices").select("*")
+  ]);
+
+  if(u.error || s.error || p.error){
+    showMessage("Gagal memuat data: "+(u.error?.message||s.error?.message||p.error?.message));
+    return;
+  }
+
+  units=u.data;
+  sessions=s.data;
+  prices=p.data;
+  renderUnits();
+  await loadSummary();
+}
+
+function calculate(type,minutes){
+  const hourly = prices.find(p=>p.console_type===type && p.duration_minutes===60)?.price || (type==="PS3"?5000:8000);
+  const three = prices.find(p=>p.console_type===type && p.duration_minutes===180)?.price || (type==="PS3"?14000:22000);
+  const four = prices.find(p=>p.console_type===type && p.duration_minutes===240)?.price || (type==="PS3"?18000:30000);
+
+  if(minutes>=240) return four + Math.ceil(minutes-240)*hourly/60;
+  if(minutes>=180) return three + Math.ceil(minutes-180)*hourly/60;
+  return minutes*hourly/60;
+}
+
+function renderUnits(){
+  const container=document.getElementById("units");
+  container.innerHTML="";
+
+  units.forEach(unit=>{
+    const session=sessions.find(s=>s.unit_id===unit.id);
+    const card=document.createElement("div");
+    card.className="unit";
+
+    if(session){
+      const elapsed=Math.max(0,Math.floor((Date.now()-new Date(session.started_at).getTime())/60000));
+      const price=calculate(unit.console_type,elapsed);
+      card.innerHTML=`
+        <h3>${unit.unit_name} - ${unit.console_type}</h3>
+        <div class="busy">● SEDANG DIGUNAKAN</div>
+        <div class="timer" data-start="${session.started_at}">00:00:00</div>
+        <p>Durasi: ${elapsed} menit</p>
+        <h2>${rupiah(price)}</h2>
+        <p class="muted">Estimasi tagihan berjalan</p>
+        <button class="danger" onclick="stopSession(${session.id},${unit.id})" style="width:100%">SELESAI / BAYAR</button>
+      `;
+    }else{
+      card.innerHTML=`
+        <h3>${unit.unit_name} - ${unit.console_type}</h3>
+        <div class="status">● TERSEDIA</div>
+        <p class="muted">Siap digunakan pelanggan</p>
+        <button onclick="startSession(${unit.id})" style="width:100%">MULAI BERMAIN</button>
+      `;
+    }
+    container.appendChild(card);
+  });
+
+  document.getElementById("available").textContent=units.filter(u=>!sessions.some(s=>s.unit_id===u.id)).length;
+  document.getElementById("playing").textContent=sessions.length;
+}
+
+async function startSession(unitId){
+  const customer=prompt("Nama pelanggan (boleh dikosongkan):");
+  if(customer===null)return;
+
+  const {error}=await db.from("ps_sessions").insert({
+    unit_id:unitId,
+    customer_name:customer.trim()||null
+  });
+
+  if(error){showMessage("Gagal memulai: "+error.message);return;}
+  showMessage("Sesi permainan dimulai.");
+  await refresh();
+}
+
+async function stopSession(sessionId,unitId){
+  const session=sessions.find(s=>s.id===sessionId);
+  if(!session)return;
+
+  const minutes=Math.max(0,Math.floor((Date.now()-new Date(session.started_at).getTime())/60000));
+  const unit=units.find(u=>u.id===unitId);
+  const total=Math.round(calculate(unit.console_type,minutes));
+
+  if(!confirm(
+    "Durasi: "+minutes+" menit\nTotal tagihan: "+rupiah(total)+"\n\nSelesaikan sesi?"
+  ))return;
+
+  const {error:updateError}=await db.from("ps_sessions")
+    .update({
+      ended_at:new Date().toISOString(),
+      duration_minutes:minutes,
+      total_price:total,
+      status:"selesai"
+    }).eq("id",sessionId).eq("status","berjalan");
+
+  if(updateError){showMessage("Gagal menyelesaikan: "+updateError.message);return;}
+
+  const {error:paymentError}=await db.from("ps_payments").insert({
+    session_id:sessionId,
+    amount:total,
+    payment_method:"tunai"
+  });
+
+  if(paymentError){
+    showMessage("Sesi selesai, tetapi pencatatan pembayaran gagal: "+paymentError.message);
+  }else{
+    showMessage("Pembayaran tercatat: "+rupiah(total));
+  }
+  await refresh();
+  await loadHistory();
+}
+
+async function loadSummary(){
+  const start=new Date();
+  start.setHours(0,0,0,0);
+
+  const {data,error}=await db.from("ps_payments")
+    .select("amount").gte("paid_at",start.toISOString());
+
+  if(error){showMessage(error.message);return;}
+  const total=data.reduce((sum,p)=>sum+p.amount,0);
+  document.getElementById("income").textContent=rupiah(total);
+}
+
+async function loadHistory(){
+  const box=document.getElementById("history");
+  box.textContent="Memuat...";
+  const {data,error}=await db.from("ps_payments")
+    .select("amount,paid_at,session_id")
+    .order("paid_at",{ascending:false}).limit(20);
+
+  if(error){box.textContent=error.message;return;}
+  if(!data.length){box.textContent="Belum ada transaksi.";return;}
+
+  box.innerHTML=data.map(p=>
+    `<p>${new Date(p.paid_at).toLocaleString("id-ID")} — <b>${rupiah(p.amount)}</b> — Sesi #${p.session_id}</p>`
+  ).join("");
+}
+
+function updateTimers(){
+  document.querySelectorAll(".timer").forEach(el=>{
+    const sec=Math.floor((Date.now()-new Date(el.dataset.start).getTime())/1000);
+    const h=Math.floor(sec/3600);
+    const m=Math.floor(sec%3600/60);
+    const s=sec%60;
+    el.textContent=[h,m,s].map(n=>String(n).padStart(2,"0")).join(":");
+  });
+}
+
+function showMessage(text){
+  document.getElementById("message").textContent=text;
+}
+
+setInterval(updateTimers,1000);
+
+db.auth.getSession().then(async ({data})=>{
+  if(data.session){
+    const {data:admin}=await db.from("admin_users")
+      .select("user_id").eq("user_id",data.session.user.id).maybeSingle();
+    if(admin)showDashboard();
+    else await db.auth.signOut();
+  }
+});
+</script>
+</body>
+</html>
