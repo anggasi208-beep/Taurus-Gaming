@@ -13,8 +13,8 @@ header{background:#1b263b;padding:18px;display:flex;justify-content:space-betwee
 header h2{margin:0;color:#62d6ff}
 main{max-width:1000px;margin:auto;padding:16px}
 .panel,.unit{background:#1c273b;border:1px solid #34445f;border-radius:13px;padding:16px;margin-bottom:15px}
-input,select{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #52617a;background:white;color:#111;font-size:15px}
-button{border:0;border-radius:8px;background:#159bd1;color:white;padding:12px 15px;font-weight:bold;margin:4px 2px;cursor:pointer}
+input{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #52617a;font-size:15px}
+button{border:0;border-radius:8px;background:#159bd1;color:white;padding:12px 15px;font-weight:bold;margin:4px 2px}
 .red{background:#c74452}.gray{background:#52617a}.green{background:#168b65}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .timer{font-size:27px;color:#62d6ff;font-weight:bold;margin:15px 0}
@@ -26,6 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:10px;border-bottom:1px solid #42506a;text-align:left}
 .tablewrap{overflow-x:auto}
 #message{padding:10px;color:#ffce68;overflow-wrap:anywhere}
+button{cursor:pointer}
 </style>
 </head>
 <body>
@@ -37,20 +38,30 @@ td,th{padding:10px;border-bottom:1px solid #42506a;text-align:left}
 
 <section id="login" class="panel">
 <h2>Login Admin</h2>
-<p class="small">Masuk untuk mengelola rental PlayStation.</p>
 <input id="email" type="email" placeholder="Email admin">
 <input id="password" type="password" placeholder="Password">
 <button onclick="login()" style="width:100%">MASUK</button>
 <p id="loginMsg" class="small"></p>
-<button class="gray" onclick="showRecovery()">LUPA PASSWORD</button>
+<hr>
+<button class="gray" onclick="showForgot()">LUPA PASSWORD</button>
 </section>
 
-<section id="recovery" class="panel hidden">
+<section id="forgot" class="panel hidden">
+<h2>Reset Password</h2>
+<p class="small">Masukkan email admin. Kami akan mengirim tautan pemulihan.</p>
+<input id="forgotEmail" type="email" placeholder="Email admin">
+<button onclick="sendRecovery()" style="width:100%">KIRIM EMAIL PEMULIHAN</button>
+<button class="gray" onclick="showLogin()">KEMBALI</button>
+<p id="forgotMsg" class="small"></p>
+</section>
+
+<section id="reset" class="panel hidden">
 <h2>Buat Password Baru</h2>
+<p class="small">Masukkan password baru untuk akun admin.</p>
 <input id="newPassword" type="password" placeholder="Password baru minimal 8 karakter">
 <input id="confirmPassword" type="password" placeholder="Ulangi password baru">
-<button onclick="changePassword()">SIMPAN PASSWORD</button>
-<p id="recoveryMsg" class="small"></p>
+<button onclick="changePassword()" style="width:100%">SIMPAN PASSWORD BARU</button>
+<p id="resetMsg" class="small"></p>
 </section>
 
 <section id="dashboard" class="hidden">
@@ -68,7 +79,7 @@ td,th{padding:10px;border-bottom:1px solid #42506a;text-align:left}
 
 <div class="panel">
 <h2>Pengaturan Harga</h2>
-<p class="small">Perubahan harga berlaku untuk sesi baru.</p>
+<p class="small">Perubahan berlaku untuk sesi baru.</p>
 <div class="grid">
 <div>
 <h3>PS3</h3>
@@ -104,17 +115,84 @@ td,th{padding:10px;border-bottom:1px solid #42506a;text-align:left}
 <script>
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
+const REDIRECT_URL=window.location.origin+window.location.pathname;
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let units=[],sessions=[],prices=[],refreshInterval=null;
+let recoverySession=false;
+
 const $=id=>document.getElementById(id);
 const money=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
 
 function message(t){$("message").textContent=t;}
+function hideAll(){
+["login","forgot","reset","dashboard"].forEach(id=>$(id).classList.add("hidden"));
+}
+function showLogin(){
+hideAll();
+$("login").classList.remove("hidden");
+}
+function showForgot(){
+hideAll();
+$("forgot").classList.remove("hidden");
+$("forgotEmail").value=$("email").value;
+}
+function showReset(){
+hideAll();
+$("reset").classList.remove("hidden");
+}
 
-function showRecovery(){
-$("login").classList.add("hidden");
-$("recovery").classList.remove("hidden");
+async function sendRecovery(){
+const email=$("forgotEmail").value.trim();
+if(!email){$("forgotMsg").textContent="Masukkan email terlebih dahulu.";return;}
+
+$("forgotMsg").textContent="Mengirim email pemulihan...";
+
+const {error}=await db.auth.resetPasswordForEmail(email,{
+redirectTo:REDIRECT_URL
+});
+
+if(error){
+$("forgotMsg").textContent="Gagal: "+error.message;
+return;
+}
+$("forgotMsg").textContent="Email pemulihan terkirim. Buka email dan tekan tautannya.";
+}
+
+async function changePassword(){
+if(!recoverySession){
+$("resetMsg").textContent="Sesi pemulihan tidak ditemukan. Minta email pemulihan baru.";
+return;
+}
+
+const p=$("newPassword").value;
+const c=$("confirmPassword").value;
+
+if(p.length<8){
+$("resetMsg").textContent="Password minimal 8 karakter.";
+return;
+}
+if(p!==c){
+$("resetMsg").textContent="Konfirmasi password tidak sama.";
+return;
+}
+
+$("resetMsg").textContent="Menyimpan password...";
+
+const {error}=await db.auth.updateUser({password:p});
+
+if(error){
+$("resetMsg").textContent="Gagal: "+error.message;
+return;
+}
+
+recoverySession=false;
+await db.auth.signOut();
+$("resetMsg").textContent="Password berhasil diganti. Silakan login.";
+$("newPassword").value="";
+$("confirmPassword").value="";
+setTimeout(showLogin,2000);
 }
 
 async function login(){
@@ -123,32 +201,24 @@ const {data,error}=await db.auth.signInWithPassword({
 email:$("email").value.trim(),
 password:$("password").value
 });
-if(error){$("loginMsg").textContent=error.message;return;}
+
+if(error){
+$("loginMsg").textContent=error.message;
+return;
+}
 await checkAdmin(data.user.id);
 }
 
 async function checkAdmin(uid){
 const {data,error}=await db.from("admin_users")
 .select("user_id").eq("user_id",uid).maybeSingle();
+
 if(error||!data){
 await db.auth.signOut();
 $("loginMsg").textContent="Akun belum terdaftar sebagai admin.";
 return;
 }
-showDashboard();
-}
-
-async function changePassword(){
-const p=$("newPassword").value;
-const c=$("confirmPassword").value;
-if(p.length<8){$("recoveryMsg").textContent="Password minimal 8 karakter.";return;}
-if(p!==c){$("recoveryMsg").textContent="Password tidak sama.";return;}
-const {error}=await db.auth.updateUser({password:p});
-if(error){$("recoveryMsg").textContent=error.message;return;}
-$("recoveryMsg").textContent="Password berhasil diganti.";
-await db.auth.signOut();
-$("recovery").classList.add("hidden");
-$("login").classList.remove("hidden");
+await showDashboard();
 }
 
 async function logout(){
@@ -158,8 +228,7 @@ location.reload();
 }
 
 async function showDashboard(){
-$("login").classList.add("hidden");
-$("recovery").classList.add("hidden");
+hideAll();
 $("dashboard").classList.remove("hidden");
 $("logout").classList.remove("hidden");
 await refresh();
@@ -181,12 +250,15 @@ db.from("ps_units").select("*").order("id"),
 db.from("ps_sessions").select("*").eq("status","berjalan"),
 db.from("ps_prices").select("*")
 ]);
+
 if(u.error||s.error||p.error){
 message("Gagal memuat: "+(u.error?.message||s.error?.message||p.error?.message));
 return;
 }
 units=u.data;sessions=s.data;prices=p.data;
-renderUnits();fillPrices();await summary();
+renderUnits();
+fillPrices();
+await summary();
 }
 
 function escapeHTML(s){
@@ -199,6 +271,7 @@ units.forEach(unit=>{
 const session=sessions.find(s=>s.unit_id===unit.id);
 const card=document.createElement("div");
 card.className="unit";
+
 if(session){
 const elapsed=Math.max(0,Math.floor((Date.now()-new Date(session.started_at))/60000));
 card.innerHTML=`
@@ -238,13 +311,16 @@ async function finishSession(sessionId,unitId){
 const s=sessions.find(x=>x.id===sessionId);
 const u=units.find(x=>x.id===unitId);
 if(!s||!u)return;
+
 const minutes=Math.max(0,Math.floor((Date.now()-new Date(s.started_at))/60000));
 const total=Math.round(price(u.console_type,minutes));
+
 const cashText=prompt("Durasi: "+minutes+" menit\nTagihan: "+money(total)+"\nMasukkan uang pelanggan:");
 if(cashText===null)return;
 const cash=Number(cashText);
 if(!Number.isFinite(cash)||cash<total){
-alert("Uang pembayaran harus sama atau lebih besar dari tagihan.");return;
+alert("Uang pembayaran harus sama atau lebih besar dari tagihan.");
+return;
 }
 const method=prompt("Metode pembayaran: tunai / transfer","tunai");
 if(method===null)return;
@@ -252,21 +328,25 @@ if(method===null)return;
 const {error:updateError}=await db.from("ps_sessions").update({
 ended_at:new Date().toISOString(),
 duration_minutes:minutes,
-total_price:total,status:"selesai"
+total_price:total,
+status:"selesai"
 }).eq("id",sessionId).eq("status","berjalan");
 
-if(updateError){message("Gagal menyelesaikan sesi: "+updateError.message);return;}
+if(updateError){message("Gagal menyelesaikan: "+updateError.message);return;}
 
 const {error:payError}=await db.from("ps_payments").insert({
-session_id:sessionId,amount:total,payment_method:method.trim()||"tunai"
+session_id:sessionId,
+amount:total,
+payment_method:method.trim()||"tunai"
 });
 
 if(payError){
-message("Sesi selesai tetapi pembayaran gagal dicatat: "+payError.message);
+message("Sesi selesai, tetapi pembayaran gagal dicatat: "+payError.message);
 }else{
 alert("Pembayaran berhasil dicatat.\nTagihan: "+money(total)+"\nDibayar: "+money(cash)+"\nKembalian: "+money(cash-total));
 }
-await refresh();await loadHistory();
+await refresh();
+await loadHistory();
 }
 
 function fillPrices(){
@@ -294,7 +374,8 @@ await refresh();
 }
 
 async function summary(){
-const start=new Date();start.setHours(0,0,0,0);
+const start=new Date();
+start.setHours(0,0,0,0);
 const {data,error}=await db.from("ps_payments")
 .select("amount").gte("paid_at",start.toISOString());
 if(error){message(error.message);return;}
@@ -307,6 +388,7 @@ const {data,error}=await db.from("ps_payments")
 .order("paid_at",{ascending:false}).limit(50);
 if(error){$("history").textContent=error.message;return;}
 if(!data.length){$("history").textContent="Belum ada transaksi.";return;}
+
 $("history").innerHTML="<table><tr><th>Waktu</th><th>Sesi</th><th>Metode</th><th>Nominal</th></tr>"+
 data.map(p=>`<tr><td>${new Date(p.paid_at).toLocaleString("id-ID")}</td><td>#${p.session_id}</td><td>${escapeHTML(p.payment_method)}</td><td>${money(p.amount)}</td></tr>`).join("")+"</table>";
 }
@@ -315,10 +397,13 @@ async function loadReport(){
 const date=$("reportDate").value;
 if(!date){$("reportResult").textContent="Pilih tanggal.";return;}
 const start=new Date(date+"T00:00:00");
-const end=new Date(start);end.setDate(end.getDate()+1);
+const end=new Date(start);
+end.setDate(end.getDate()+1);
+
 const {data,error}=await db.from("ps_payments")
 .select("amount").gte("paid_at",start.toISOString())
 .lt("paid_at",end.toISOString());
+
 if(error){$("reportResult").textContent=error.message;return;}
 const total=data.reduce((a,b)=>a+b.amount,0);
 $("reportResult").innerHTML="<h3>"+money(total)+"</h3><p>"+data.length+" transaksi</p>";
@@ -332,15 +417,22 @@ el.textContent=[h,m,s].map(x=>String(x).padStart(2,"0")).join(":");
 });
 }
 setInterval(updateTimers,1000);
+
 $("reportDate").value=new Date().toLocaleDateString("en-CA");
 
-db.auth.onAuthStateChange((event)=>{
-if(event==="PASSWORD_RECOVERY")showRecovery();
+/* Dengarkan sesi pemulihan sebelum memeriksa sesi login */
+db.auth.onAuthStateChange(async(event,session)=>{
+if(event==="PASSWORD_RECOVERY" && session){
+recoverySession=true;
+showReset();
+}
 });
 
 (async()=>{
 const {data}=await db.auth.getSession();
-if(data.session)await checkAdmin(data.session.user.id);
+if(data.session){
+await checkAdmin(data.session.user.id);
+}
 })();
 </script>
 </body>
