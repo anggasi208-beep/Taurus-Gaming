@@ -8,6 +8,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif}
+.hidden{display:none!important}
 header{background:#1b263b;padding:22px 15px;text-align:center}
 header h1{color:#62d6ff;margin:0;font-size:27px}
 header p{color:#bdc9dc;line-height:1.5;margin:10px auto 0;max-width:620px;font-size:14px}
@@ -59,67 +60,94 @@ footer a{color:inherit;text-decoration:none}
 <div class="date-caption" id="selectedDateText">Memuat tanggal...</div>
 <p class="small">Jadwal yang tampil mengikuti booking yang sudah dikonfirmasi admin dan sesi bermain yang sedang berjalan.</p>
 </section>
+
 <h2 class="group-title">JADWAL PS KOSONG SAAT INI:</h2>
 <div id="scheduleLoading" class="panel small">Memuat jadwal PlayStation...</div>
+
 <div id="ps3Section" class="hidden">
-<h2 class="group-title">JADWAL PS3</h2><div id="ps3Grid" class="unit-grid"></div>
+<h2 class="group-title">JADWAL PS3</h2>
+<div id="ps3Grid" class="unit-grid"></div>
 </div>
+
 <div id="ps4Section" class="hidden">
-<h2 class="group-title">JADWAL PS4</h2><div id="ps4Grid" class="unit-grid"></div>
+<h2 class="group-title">JADWAL PS4</h2>
+<div id="ps4Grid" class="unit-grid"></div>
 </div>
+
 <section class="panel" style="margin-top:20px">
 <div class="small" style="font-weight:bold;margin-bottom:7px">CARA BOOKING</div>
 <p class="small">Kalo mau booking online/via WA bisa isi data dibawah ini dan klik "AJUKAN BOOKING SEKARANG" yaa guys..</p>
+
 <h2 style="font-size:22px;margin:17px 0 7px">AJUKAN BOOKING SEKARANG</h2>
 <div class="small" style="font-weight:bold;margin-bottom:10px">MASUKAN DATA BOOKINGAN MU..</div>
+
 <label>Pilih hari yg mau kamu booking</label>
 <div class="day-buttons">
 <button class="day-btn active" id="formTodayBtn" type="button" onclick="chooseDay(0)">HARI INI</button>
 <button class="day-btn" id="formTomorrowBtn" type="button" onclick="chooseDay(1)">BESOK</button>
 </div>
+
 <label>Pilih unit PS yang mau dimainkan</label>
 <select id="bookingUnit"><option value="">Memuat unit...</option></select>
+
 <label>Nama yang mau main</label>
 <input id="customerName" type="text" maxlength="80" placeholder="Masukkan nama kamu">
+
 <label>Jam mulai (format 24 jam)</label>
 <input id="startTime" type="text" value="09:00" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off">
+
 <label>Jam selesai (format 24 jam)</label>
 <input id="endTime" type="text" value="10:00" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off">
+
 <p class="small">Gunakan format 00:00–23:59. Contoh: 09:30 atau 17:15. Tidak menggunakan AM/PM.</p>
+
 <button class="primary" type="button" onclick="sendBooking()">AJUKAN BOOKING SEKARANG</button>
 <p class="note">SETELAH DIKLIK AJUKAN AKAN DIARAHKAN OTOMATIS KE WA ADMIN</p>
 <p class="small" style="margin-top:12px">Booking online tersedia pukul 07.30–17.30. Booking baru dianggap terkunci setelah dikonfirmasi admin.</p>
 </section>
+
 <section class="panel contact">
 <h2>MAU TANYA LANGSUNG KE ADMIN?</h2>
 <a class="contact-number" href="https://wa.me/6283113359440" target="_blank" rel="noopener">083113359440</a>
 <p class="small">Tekan nomor di atas untuk menghubungi admin melalui WhatsApp.</p>
 </section>
 </main>
+
 <footer>
 <strong>ALAMAT TAURUS GAMING</strong>
 KP. Salakopi RT.03 RW.12, Desa/Kec. Haurwangi, Cianjur<br>
 #Taurus_gumilar_Gaming!!
 </footer>
+
 <script>
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
 const WHATSAPP_NUMBER="6283113359440";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+
 let units=[],blocks=[],sessions=[],selectedOffset=0,selectedDate="";
+let lastScheduleRenderKey=null,scheduleRequestId=0;
+
 function jakartaParts(date=new Date()){
 const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
-const out={};parts.forEach(p=>out[p.type]=p.value);return out;
+const out={};
+parts.forEach(p=>out[p.type]=p.value);
+return out;
 }
+
 function dateOffset(offset){
-const p=jakartaParts();const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+offset));
+const p=jakartaParts();
+const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+offset));
 return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
 }
+
 function jakartaToday(){return dateOffset(0)}
 function valid24HourTime(t){return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(t))}
+
 function attach24HourInput(id){
-const el=$(id);if(!el)return;
+const el=$(id);
+if(!el)return;
 el.addEventListener("input",()=>{
 let digits=el.value.replace(/\D/g,"").slice(0,4);
 if(digits.length>2)digits=digits.slice(0,2)+":"+digits.slice(2);
@@ -129,44 +157,92 @@ el.addEventListener("blur",()=>{
 if(el.value&&!valid24HourTime(el.value))alert("Format jam harus HH:MM, contoh 09:30 atau 17:15.");
 });
 }
-function minutes(t){const a=String(t).slice(0,5).split(":").map(Number);return a[0]*60+a[1]}
-function hhmm(n){return String(Math.floor(n/60)).padStart(2,"0")+"."+String(n%60).padStart(2,"0")}
-function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function minutes(t){
+const a=String(t).slice(0,5).split(":").map(Number);
+return a[0]*60+a[1];
+}
+
+function hhmm(n){
+return String(Math.floor(n/60)).padStart(2,"0")+"."+String(n%60).padStart(2,"0");
+}
+
+function safe(s){
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function formatDate(d){
 const [y,m,day]=d.split("-").map(Number);
 return new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(Date.UTC(y,m-1,day,5)));
 }
+
 function unitTitle(u){
-const raw=String(u.unit_name||"").trim();const match=raw.match(/^(PS[34])[- _]?(\d+)$/i);
+const raw=String(u.unit_name||"").trim();
+const match=raw.match(/^(PS[34])[- _]?(\d+)$/i);
 if(match)return match[1].toUpperCase()+" Nomor "+match[2];
-if(/nomor/i.test(raw))return raw;return raw;
+if(/nomor/i.test(raw))return raw;
+return raw;
 }
+
 function chooseDay(offset){
-selectedOffset=offset;selectedDate=dateOffset(offset);
-$("todayBtn").classList.toggle("active",offset===0);$("tomorrowBtn").classList.toggle("active",offset===1);
-$("formTodayBtn").classList.toggle("active",offset===0);$("formTomorrowBtn").classList.toggle("active",offset===1);
-$("selectedDateText").textContent=formatDate(selectedDate);refreshSchedule();
+selectedOffset=offset;
+selectedDate=dateOffset(offset);
+lastScheduleRenderKey=null;
+
+$("todayBtn").classList.toggle("active",offset===0);
+$("tomorrowBtn").classList.toggle("active",offset===1);
+$("formTodayBtn").classList.toggle("active",offset===0);
+$("formTomorrowBtn").classList.toggle("active",offset===1);
+$("selectedDateText").textContent=formatDate(selectedDate);
+
+refreshSchedule();
 }
+
 function getSessionStartMinutes(session){
-const p=jakartaParts(new Date(session.started_at));return Number(p.hour)*60+Number(p.minute);
+const p=jakartaParts(new Date(session.started_at));
+return Number(p.hour)*60+Number(p.minute);
 }
+
 function makeCard(unit,dateBlocks,activeSession,date){
 let occupied=(dateBlocks||[]).map(b=>({start:minutes(b.start_time),end:minutes(b.end_time),kind:"booking"}));
+
 if(activeSession&&date===jakartaToday()){
-const start=getSessionStartMinutes(activeSession);occupied.push({start:Math.max(450,start),end:1050,kind:"playing"});
+const start=getSessionStartMinutes(activeSession);
+occupied.push({start:Math.max(450,start),end:1050,kind:"playing"});
 }
+
 occupied=occupied.filter(x=>x.end>450&&x.start<1050).map(x=>({...x,start:Math.max(450,x.start),end:Math.min(1050,x.end)})).sort((a,b)=>a.start-b.start);
+
 const name=unitTitle(unit);
-const status=activeSession&&date===jakartaToday()?'<div class="status playing">● Sedang dimainkan</div>':unit.status==="perbaikan"?'<div class="status repair">● Sedang perbaikan</div>':'<div class="status free">● Sedang kosong</div>';
+
+const status=activeSession&&date===jakartaToday()
+?'<div class="status playing">● Sedang dimainkan</div>'
+:unit.status==="perbaikan"
+?'<div class="status repair">● Sedang perbaikan</div>'
+:'<div class="status free">● Sedang kosong</div>';
+
 let bookingHtml="";
 const visibleBookings=(dateBlocks||[]).slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));
+
 if(visibleBookings.length){
 bookingHtml=visibleBookings.map(b=>'<div class="booking-slot">'+safe(String(b.start_time).slice(0,5).replace(":","."))+' s/d '+safe(String(b.end_time).slice(0,5).replace(":","."))+'</div>').join("");
-}else{bookingHtml='<div class="empty">Belum ada yang booking</div>'}
+}else{
+bookingHtml='<div class="empty">Belum ada yang booking</div>';
+}
+
 let gaps=[],cursor=450;
-occupied.forEach(o=>{if(o.start>cursor)gaps.push([cursor,o.start]);cursor=Math.max(cursor,o.end)});
+
+occupied.forEach(o=>{
+if(o.start>cursor)gaps.push([cursor,o.start]);
+cursor=Math.max(cursor,o.end);
+});
+
 if(cursor<1050)gaps.push([cursor,1050]);
-let freeHtml=gaps.length?gaps.map(g=>'<div class="free-slot">'+hhmm(g[0])+' s/d '+hhmm(g[1])+'</div>').join(""):'<div class="empty">Tidak ada jam kosong</div>';
+
+let freeHtml=gaps.length
+?gaps.map(g=>'<div class="free-slot">'+hhmm(g[0])+' s/d '+hhmm(g[1])+'</div>').join("")
+:'<div class="empty">Tidak ada jam kosong</div>';
+
 return `<article class="unit-card">
 <div class="unit-name">${safe(name)}</div>${status}
 <div class="card-label">JAM YANG SUDAH DI BOOKING</div>
@@ -175,30 +251,87 @@ return `<article class="unit-card">
 <div class="card-content">${freeHtml}</div>
 </article>`;
 }
+
 async function loadUnits(){
 const {data,error}=await db.from("ps_units").select("*").order("id");
-if(error){$("scheduleLoading").textContent="Gagal memuat unit: "+error.message;return}
-units=data||[];const select=$("bookingUnit");select.innerHTML='<option value="">Pilih unit PS</option>';
-units.forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=unitTitle(u);select.appendChild(o)});
+
+if(error){
+$("scheduleLoading").textContent="Gagal memuat unit: "+error.message;
+return;
+}
+
+units=data||[];
+
+const select=$("bookingUnit");
+select.innerHTML='<option value="">Pilih unit PS</option>';
+
+units.forEach(u=>{
+const o=document.createElement("option");
+o.value=u.id;
+o.textContent=unitTitle(u);
+select.appendChild(o);
+});
+
 await refreshSchedule();
 }
+
 async function refreshSchedule(){
 if(!selectedDate)return;
-$("selectedDateText").textContent=formatDate(selectedDate);
-$("scheduleLoading").classList.remove("hidden");$("scheduleLoading").textContent="Memuat jadwal "+formatDate(selectedDate)+"...";
+
+const requestId=++scheduleRequestId;
+const requestedDate=selectedDate;
+
+$("selectedDateText").textContent=formatDate(requestedDate);
+
+const firstLoad=lastScheduleRenderKey===null;
+
+if(firstLoad){
+$("scheduleLoading").classList.remove("hidden");
+$("scheduleLoading").textContent="Memuat jadwal "+formatDate(requestedDate)+"...";
+}
+
 const [b,s]=await Promise.all([
-db.from("ps_schedule_blocks").select("*").eq("booking_date",selectedDate).eq("status","booked").order("start_time"),
+db.from("ps_schedule_blocks").select("*").eq("booking_date",requestedDate).eq("status","booked").order("start_time"),
 db.from("ps_sessions").select("*").eq("status","berjalan")
 ]);
-if(b.error||s.error){$("scheduleLoading").textContent="Gagal memuat jadwal: "+(b.error?.message||s.error?.message);return}
-blocks=b.data||[];sessions=s.data||[];
-const ps3=units.filter(u=>String(u.console_type).toUpperCase()==="PS3"),ps4=units.filter(u=>String(u.console_type).toUpperCase()==="PS4");
-$("ps3Grid").innerHTML=ps3.map(u=>makeCard(u,blocks.filter(x=>Number(x.unit_id)===Number(u.id)),sessions.find(x=>Number(x.unit_id)===Number(u.id)),selectedDate)).join("");
-$("ps4Grid").innerHTML=ps4.map(u=>makeCard(u,blocks.filter(x=>Number(x.unit_id)===Number(u.id)),sessions.find(x=>Number(x.unit_id)===Number(u.id)),selectedDate)).join("");
-$("ps3Section").classList.toggle("hidden",ps3.length===0);$("ps4Section").classList.toggle("hidden",ps4.length===0);
-if(!ps3.length&&!ps4.length){$("scheduleLoading").textContent="Belum ada unit PS3 atau PS4 yang terdaftar.";return}
+
+if(requestId!==scheduleRequestId||requestedDate!==selectedDate)return;
+
+if(b.error||s.error){
+if(firstLoad){
+$("scheduleLoading").textContent="Gagal memuat jadwal: "+(b.error?.message||s.error?.message);
+}
+return;
+}
+
+const nextBlocks=b.data||[];
+const nextSessions=s.data||[];
+
+const renderKey=requestedDate+"|"+JSON.stringify(units)+"|"+JSON.stringify(nextBlocks)+"|"+JSON.stringify(nextSessions);
+
+blocks=nextBlocks;
+sessions=nextSessions;
+
+const ps3=units.filter(u=>String(u.console_type).toUpperCase()==="PS3");
+const ps4=units.filter(u=>String(u.console_type).toUpperCase()==="PS4");
+
+if(renderKey!==lastScheduleRenderKey){
+$("ps3Grid").innerHTML=ps3.map(u=>makeCard(u,blocks.filter(x=>Number(x.unit_id)===Number(u.id)),sessions.find(x=>Number(x.unit_id)===Number(u.id)),requestedDate)).join("");
+$("ps4Grid").innerHTML=ps4.map(u=>makeCard(u,blocks.filter(x=>Number(x.unit_id)===Number(u.id)),sessions.find(x=>Number(x.unit_id)===Number(u.id)),requestedDate)).join("");
+lastScheduleRenderKey=renderKey;
+}
+
+$("ps3Section").classList.toggle("hidden",ps3.length===0);
+$("ps4Section").classList.toggle("hidden",ps4.length===0);
+
+if(!ps3.length&&!ps4.length){
+$("scheduleLoading").textContent="Belum ada unit PS3 atau PS4 yang terdaftar.";
+return;
+}
+
 $("scheduleLoading").classList.add("hidden");
 }
+
 function validateTime(start,end){
 if(!valid24HourTime(start)||!valid24HourTime(end))return "Format jam harus 24 jam HH:MM, contoh 09:30 atau 17:15.";
 const a=minutes(start),b=minutes(end);
@@ -206,31 +339,59 @@ if(b<=a)return "Jam selesai harus setelah jam mulai.";
 if(a<450||b>1050)return "Booking online hanya tersedia pukul 07.30 sampai 17.30.";
 return "";
 }
+
 async function sendBooking(){
-const name=$("customerName").value.trim(),date=selectedDate,unitId=$("bookingUnit").value;
-const start=$("startTime").value.trim(),end=$("endTime").value.trim();
+const name=$("customerName").value.trim();
+const date=selectedDate;
+const unitId=$("bookingUnit").value;
+const start=$("startTime").value.trim();
+const end=$("endTime").value.trim();
+
 if(!name){alert("Isi nama yang mau main terlebih dahulu.");return}
 if(!date||!unitId||!start||!end){alert("Lengkapi hari, unit, nama, dan jam bermain.");return}
 if(date<jakartaToday()){alert("Tanggal bermain tidak boleh lewat.");return}
+
 if(date===jakartaToday()){
 const p=jakartaParts(),now=Number(p.hour)*60+Number(p.minute);
-if(minutes(start)<=now){alert("Jam mulai harus setelah waktu sekarang.");return}
+if(minutes(start)<=now){
+alert("Jam mulai harus setelah waktu sekarang.");
+return;
 }
-const invalid=validateTime(start,end);if(invalid){alert(invalid);return}
+}
+
+const invalid=validateTime(start,end);
+if(invalid){alert(invalid);return}
+
 const unit=units.find(u=>String(u.id)===String(unitId));
 if(!unit){alert("Unit tidak ditemukan. Muat ulang halaman.");return}
+
 const [b,s]=await Promise.all([
 db.from("ps_schedule_blocks").select("start_time,end_time,status").eq("booking_date",date).eq("unit_id",unitId).eq("status","booked"),
 db.from("ps_sessions").select("started_at").eq("unit_id",unitId).eq("status","berjalan")
 ]);
-if(b.error||s.error){alert("Tidak bisa memeriksa jadwal: "+(b.error?.message||s.error?.message));return}
+
+if(b.error||s.error){
+alert("Tidak bisa memeriksa jadwal: "+(b.error?.message||s.error?.message));
+return;
+}
+
 const a=minutes(start),z=minutes(end);
 const overlap=(b.data||[]).some(x=>a<minutes(x.end_time)&&z>minutes(x.start_time));
-if(overlap){alert("Maaf, jam tersebut sudah dibooking. Silakan pilih jam lain.");await refreshSchedule();return}
+
+if(overlap){
+alert("Maaf, jam tersebut sudah dibooking. Silakan pilih jam lain.");
+await refreshSchedule();
+return;
+}
+
 if(date===jakartaToday()&&(s.data||[]).length){
 const busyStart=getSessionStartMinutes(s.data[0]);
-if(a<1050&&z>busyStart){alert("Unit sedang dimainkan dan waktu tersebut bentrok dengan sesi berjalan.");return}
+if(a<1050&&z>busyStart){
+alert("Unit sedang dimainkan dan waktu tersebut bentrok dengan sesi berjalan.");
+return;
 }
+}
+
 const msg="Halo Taurus Gaming, saya ingin mengajukan booking PS.%0A%0A"+
 "Nama: "+encodeURIComponent(name)+"%0A"+
 "Unit: "+encodeURIComponent(unitTitle(unit))+"%0A"+
@@ -238,11 +399,18 @@ const msg="Halo Taurus Gaming, saya ingin mengajukan booking PS.%0A%0A"+
 "Jam mulai: "+encodeURIComponent(start)+"%0A"+
 "Jam selesai: "+encodeURIComponent(end)+"%0A%0A"+
 "Mohon konfirmasi ketersediaan dan informasi DP. Terima kasih.";
+
 window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank");
 }
-selectedDate=dateOffset(0);$("selectedDateText").textContent=formatDate(selectedDate);
-attach24HourInput("startTime");attach24HourInput("endTime");
-loadUnits();setInterval(refreshSchedule,15000);
+
+selectedDate=dateOffset(0);
+$("selectedDateText").textContent=formatDate(selectedDate);
+
+attach24HourInput("startTime");
+attach24HourInput("endTime");
+
+loadUnits();
+setInterval(refreshSchedule,15000);
 </script>
 </body>
 </html>
