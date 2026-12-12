@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -171,11 +172,19 @@ if(error||!data){await db.auth.signOut();$("loginMsg").textContent="Akun belum t
 await showDashboard();
 }
 async function logout(){clearInterval(refreshInterval);await db.auth.signOut();location.reload()}
+
+/* Dashboard hanya memperbarui tampilan.
+   Otomatisasi booking dijalankan oleh Supabase Cron. */
 async function showDashboard(){
-hideAll();$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");
-await refresh();await loadHistory();await processBookingAutomation();
-refreshInterval=setInterval(async()=>{await processBookingAutomation();await refresh()},5000);
+hideAll();
+$("dashboard").classList.remove("hidden");
+$("logout").classList.remove("hidden");
+await refresh();
+await loadHistory();
+clearInterval(refreshInterval);
+refreshInterval=setInterval(refresh,15000);
 }
+
 function price(type,mins){
 const get=m=>Number(prices.find(p=>p.console_type===type&&Number(p.duration_minutes)===m)?.price||0);
 const hourly=get(60),three=get(180),four=get(240);
@@ -291,24 +300,6 @@ if(overlap){alert("Jam baru bertabrakan dengan booking lain.");return}
 const {error}=await db.from("ps_schedule_blocks").update({start_time:start,end_time:end}).eq("id",id).is("session_id",null);
 if(error){alert("Gagal mengubah jadwal: "+error.message);return}
 message("Jam booking berhasil diperbarui.");await loadSchedules();
-}
-async function processBookingAutomation(){
-const date=indonesiaDate(),now=Date.now();
-const {data:rows,error}=await db.from("ps_schedule_blocks").select("*").eq("booking_date",date).eq("status","booked").is("session_id",null);
-if(error){message("Otomatisasi booking: "+error.message);return}
-for(const x of rows||[]){
-const start=localBookingDateTime(x.booking_date,x.start_time),end=localBookingDateTime(x.booking_date,x.end_time);
-if(now<start.getTime()||now>=end.getTime())continue;
-const {data:active,error:activeError}=await db.from("ps_sessions").select("id").eq("unit_id",x.unit_id).eq("status","berjalan").limit(1);
-if(activeError){message("Gagal memeriksa sesi: "+activeError.message);continue}
-if(active&&active.length)continue;
-const {data:session,error:insertError}=await db.from("ps_sessions").insert({unit_id:x.unit_id,customer_name:x.customer_name||"Booking",started_at:start.toISOString(),status:"berjalan"}).select().single();
-if(insertError){message("Gagal memulai booking otomatis: "+insertError.message);continue}
-const {error:linkError}=await db.from("ps_schedule_blocks").update({session_id:session.id}).eq("id",x.id).is("session_id",null);
-if(linkError){message("Sesi dibuat tetapi tautan booking gagal: "+linkError.message);continue}
-await db.from("ps_units").update({status:"digunakan"}).eq("id",x.unit_id);
-message("Booking otomatis dimulai: "+unitTitle(units.find(u=>Number(u.id)===Number(x.unit_id))||{unit_name:"PS"}));
-}
 }
 async function removeSchedule(id){
 if(!confirm("Yakin ingin membatalkan booking ini?"))return;
