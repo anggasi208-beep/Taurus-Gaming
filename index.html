@@ -131,6 +131,7 @@ let recoverySession=false;
 let currentSchedules=[];
 let lastScheduleRenderKey=null;
 let scheduleUnitSignature="";
+let lastUnitsRenderKey=null;
 const $=id=>document.getElementById(id);
 const money=n=>"Rp"+Math.round(Number(n)||0).toLocaleString("id-ID");
 function message(t){$("message").textContent=t}
@@ -319,7 +320,11 @@ message("Booking berhasil dibatalkan.");await loadSchedules();
 }
 function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderUnits(){
-$("units").innerHTML="";
+const renderKey=JSON.stringify({units,sessions,prices});
+if(renderKey===lastUnitsRenderKey){updateTimers();return}
+lastUnitsRenderKey=renderKey;
+const container=$("units");
+const fragment=document.createDocumentFragment();
 units.forEach(unit=>{
 const session=sessions.find(s=>Number(s.unit_id)===Number(unit.id)),isRepair=unit.status==="perbaikan";
 const card=document.createElement("div");card.className="unit";
@@ -332,8 +337,10 @@ content+=`<div class="busy">● SEDANG BERMAIN</div><div class="timer" data-star
 }else{
 content+=`<div class="status">● TERSEDIA</div><p class="small">Siap digunakan</p><button class="green full" onclick="startSession(${unit.id})">MULAI BERMAIN</button><button class="yellow full" onclick="setRepair(${unit.id},true)">JADIKAN UNIT PERBAIKAN</button>`;
 }
-card.innerHTML=content;$("units").appendChild(card);
+card.innerHTML=content;
+fragment.appendChild(card);
 });
+container.replaceChildren(fragment);
 const repairCount=units.filter(u=>u.status==="perbaikan").length,playingCount=sessions.length;
 const availableCount=units.filter(u=>u.status!=="perbaikan"&&!sessions.some(s=>Number(s.unit_id)===Number(u.id))).length;
 $("totalUnits").textContent=units.length;$("repairUnits").textContent=repairCount;$("playing").textContent=playingCount;$("available").textContent=availableCount;
