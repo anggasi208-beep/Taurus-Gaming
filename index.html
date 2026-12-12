@@ -105,9 +105,9 @@ td,th{padding:9px 7px;border-bottom:1px solid #42506a;text-align:left;white-spac
 <label>Pilih unit PS</label>
 <select id="scheduleUnit"></select>
 <label>Jam mulai</label>
-<input type="time" id="scheduleStart" value="09:00">
+<input type="text" id="scheduleStart" value="09:00" inputmode="numeric" maxlength="5" placeholder="HH:MM">
 <label>Jam selesai</label>
-<input type="time" id="scheduleEnd" value="10:00">
+  <input type="text" id="scheduleEnd" value="10:00" inputmode="numeric" maxlength="5" placeholder="HH:MM">
 <button class="green full" onclick="addSchedule()">KUNCI JADWAL</button>
 <p class="small">Siang: 07.30–17.30. Tutup: 17.30–19.30. Malam: 19.30–21.30 hanya konfirmasi WhatsApp.</p>
 <hr>
