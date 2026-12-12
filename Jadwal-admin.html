@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taurus Gaming - Kelola Jadwal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
+header{background:#1b263b;padding:18px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;color:#62d6ff;font-size:20px}
+main{max-width:850px;margin:auto;padding:16px}
+.panel{background:#1c273b;border:1px solid #34445f;border-radius:13px;padding:16px;margin-bottom:15px}
+input,select{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #52617a;font-size:16px;background:#fff;color:#111}
+button{border:0;border-radius:8px;background:#159bd1;color:white;padding:12px 15px;font-weight:bold;margin:4px 2px;cursor:pointer}
+.red{background:#c74452}.gray{background:#52617a}.green{background:#168b65}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.small{color:#aab8ce;font-size:13px}
+.hidden{display:none!important}
+.item{background:#26344c;border:1px solid #42506a;border-radius:9px;padding:12px;margin:9px 0}
+.item strong{color:#62d6ff}
+#message{padding:10px;color:#ffce68;overflow-wrap:anywhere}
+label{display:block;margin-top:8px;font-size:14px;color:#d5dfef}
+</style>
+</head>
+<body>
+
+<header>
+<h2>TAURUS GAMING</h2>
+<button id="logout" class="gray hidden" onclick="logout()">KELUAR</button>
+</header>
+
+<main>
+<section id="login" class="panel">
+<h2>Login Admin</h2>
+<p class="small">Masuk menggunakan akun admin Taurus Gaming.</p>
+<input id="email" type="email" placeholder="Email admin">
+<input id="password" type="password" placeholder="Password">
+<button style="width:100%" onclick="login()">MASUK</button>
+<p id="loginMsg" class="small"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Kelola Jadwal PS</h2>
+<p class="small">Atur jadwal yang sudah disetujui dan DP pelanggan sudah diterima. Jam yang dikunci tidak akan tersedia untuk pelanggan.</p>
+
+<label>Tanggal booking</label>
+<input type="date" id="bookingDate">
+
+<label>Pilih unit PS</label>
+<select id="unitSelect"></select>
+
+<div class="grid">
+<div>
+<label>Jam mulai</label>
+<input type="time" id="startTime" value="09:00">
+</div>
+<div>
+<label>Jam selesai</label>
+<input type="time" id="endTime" value="10:00">
+</div>
+</div>
+
+<button class="green" style="width:100%" onclick="addSchedule()">KUNCI JADWAL</button>
+<p class="small">Jadwal siang: 07.30–17.30. Jadwal malam: 19.30–21.30 hanya melalui konfirmasi WhatsApp. Waktu tutup: 17.30–19.30.</p>
+</div>
+
+<div class="panel">
+<h3>Jadwal yang Dikunci</h3>
+<p class="small">Pilih tanggal dan unit untuk melihat jadwal yang sudah dipesan.</p>
+<button onclick="loadSchedules()">MUAT ULANG JADWAL</button>
+<div id="scheduleList">Memuat jadwal...</div>
+</div>
+
+<div id="message"></div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
+const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+let units=[];
+
+function msg(t){$("message").textContent=t;}
+
+function localDate(){
+const d=new Date();
+const y=d.getFullYear();
+const m=String(d.getMonth()+1).padStart(2,"0");
+const day=String(d.getDate()).padStart(2,"0");
+return `${y}-${m}-${day}`;
+}
+
+function showDashboard(){
+$("login").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+$("logout").classList.remove("hidden");
+}
+
+async function login(){
+$("loginMsg").textContent="Memeriksa akun...";
+const {data,error}=await db.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
+});
+
+if(error){
+$("loginMsg").textContent="Login gagal: "+error.message;
+return;
+}
+
+await checkAdmin(data.user.id);
+}
+
+async function checkAdmin(uid){
+const {data,error}=await db.from("admin_users")
+.select("user_id").eq("user_id",uid).maybeSingle();
+
+if(error||!data){
+await db.auth.signOut();
+$("loginMsg").textContent="Akun ini belum terdaftar sebagai admin.";
+return;
+}
+
+showDashboard();
+await loadUnits();
+}
+
+async function logout(){
+await db.auth.signOut();
+location.reload();
+}
+
+async function loadUnits(){
+const {data,error}=await db.from("ps_units")
+.select("*").order("id");
+
+if(error){
+msg("Gagal memuat unit: "+error.message);
+return;
+}
+
+units=data||[];
+$("unitSelect").innerHTML="";
+
+units.forEach(u=>{
+const opt=document.createElement("option");
+opt.value=u.id;
+opt.textContent=u.unit_name+" - "+u.console_type;
+$("unitSelect").appendChild(opt);
+});
+
+await loadSchedules();
+}
+
+function toMinutes(t){
+const a=t.split(":").map(Number);
+return a[0]*60+a[1];
+}
+
+function validTime(start,end){
+const s=toMinutes(start);
+const e=toMinutes(end);
+
+if(e<=s)return "Jam selesai harus setelah jam mulai.";
+
+const dayStart=7*60+30;
+const dayEnd=17*60+30;
+const nightStart=19*60+30;
+const nightEnd=21*60+30;
+
+const daytime=s>=dayStart&&e<=dayEnd;
+const nighttime=s>=nightStart&&e<=nightEnd;
+
+if(!daytime&&!nighttime){
+return "Jadwal harus berada dalam jam siang 07.30–17.30 atau malam 19.30–21.30.";
+}
+
+return null;
+}
+
+async function addSchedule(){
+const unitId=$("unitSelect").value;
+const date=$("bookingDate").value;
+const start=$("startTime").value;
+const end=$("endTime").value;
+
+if(!unitId||!date||!start||!end){
+msg("Lengkapi tanggal, unit, jam mulai, dan jam selesai.");
+return;
+}
+
+const problem=validTime(start,end);
+if(problem){
+msg(problem);
+return;
+}
+
+if(date<localDate()){
+msg("Tidak bisa mengunci jadwal pada tanggal yang sudah lewat.");
+return;
+}
+
+const {data:existing,error:checkError}=await db.from("ps_schedule_blocks")
+.select("*")
+.eq("unit_id",unitId)
+.eq("booking_date",date);
+
+if(checkError){
+msg("Gagal memeriksa jadwal: "+checkError.message);
+return;
+}
+
+const startMin=toMinutes(start);
+const endMin=toMinutes(end);
+
+const conflict=(existing||[]).some(x=>
+x.status==="booked" &&
+startMin<toMinutes(x.end_time)&&
+endMin>toMinutes(x.start_time)
+);
+
+if(conflict){
+msg("Jadwal bertabrakan dengan booking yang sudah ada. Pilih jam lain.");
+return;
+}
+
+const {error}=await db.from("ps_schedule_blocks").insert({
+unit_id:Number(unitId),
+booking_date:date,
+start_time:start,
+end_time:end,
+status:"booked"
+});
+
+if(error){
+msg("Gagal mengunci jadwal: "+error.message);
+return;
+}
+
+msg("Jadwal berhasil dikunci.");
+await loadSchedules();
+}
+
+async function removeSchedule(id){
+if(!confirm("Yakin ingin membuka kembali jadwal ini?"))return;
+
+const {error}=await db.from("ps_schedule_blocks")
+.delete().eq("id",id);
+
+if(error){
+msg("Gagal membuka jadwal: "+error.message);
+return;
+}
+
+msg("Jadwal berhasil dibuka kembali.");
+await loadSchedules();
+}
+
+async function loadSchedules(){
+const date=$("bookingDate").value;
+const unitId=$("unitSelect").value;
+
+if(!date||!unitId)return;
+
+$("scheduleList").textContent="Memuat jadwal...";
+
+const {data,error}=await db.from("ps_schedule_blocks")
+.select("*")
+.eq("booking_date",date)
+.eq("unit_id",unitId)
+.order("start_time");
+
+if(error){
+$("scheduleList").textContent="Gagal memuat jadwal: "+error.message;
+return;
+}
+
+if(!data||data.length===0){
+$("scheduleList").innerHTML='<p class="small">Belum ada jadwal yang dikunci pada tanggal ini.</p>';
+return;
+}
+
+$("scheduleList").innerHTML="";
+
+data.forEach(x=>{
+const item=document.createElement("div");
+item.className="item";
+
+const title=document.createElement("strong");
+title.textContent=x.start_time.slice(0,5)+" - "+x.end_time.slice(0,5);
+
+const status=document.createElement("p");
+status.className="small";
+status.textContent="JADWAL TERKUNCI";
+
+const btn=document.createElement("button");
+btn.className="red";
+btn.textContent="BUKA JADWAL";
+btn.onclick=()=>removeSchedule(x.id);
+
+item.append(title,status,btn);
+$("scheduleList").appendChild(item);
+});
+}
+
+$("bookingDate").value=localDate();
+$("bookingDate").addEventListener("change",loadSchedules);
+$("unitSelect").addEventListener("change",loadSchedules);
+
+(async()=>{
+const {data}=await db.auth.getSession();
+if(data.session){
+await checkAdmin(data.session.user.id);
+}
+})();
+</script>
+</body>
+</html>
