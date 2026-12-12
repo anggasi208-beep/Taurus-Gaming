@@ -105,9 +105,9 @@ td,th{padding:9px 7px;border-bottom:1px solid #42506a;text-align:left;white-spac
 <label>Pilih unit PS</label>
 <select id="scheduleUnit"></select>
 <label>Jam mulai</label>
-<input type="text" id="scheduleStart" value="09:00" inputmode="numeric" maxlength="5" placeholder="HH:MM">
+<input type="text" id="scheduleStart" value="09:00" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off">
 <label>Jam selesai</label>
-  <input type="text" id="scheduleEnd" value="10:00" inputmode="numeric" maxlength="5" placeholder="HH:MM">
+<input type="text" id="scheduleEnd" value="10:00" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off">
 <button class="green full" onclick="addSchedule()">KUNCI JADWAL</button>
 <p class="small">Siang: 07.30–17.30. Tutup: 17.30–19.30. Malam: 19.30–21.30 hanya konfirmasi WhatsApp.</p>
 <hr>
@@ -224,6 +224,24 @@ const el=$("scheduleUnit"),old=el.value;el.innerHTML="";
 units.forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=unitTitle(u);el.appendChild(o)});
 if(old&&units.some(u=>String(u.id)===old))el.value=old;
 }
+function valid24HourTime(t){
+return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(t));
+}
+function attach24HourInput(id){
+const el=$(id);
+if(!el)return;
+el.addEventListener("input",()=>{
+const digits=el.value.replace(/\D/g,"").slice(0,4);
+let formatted=digits;
+if(digits.length>2)formatted=digits.slice(0,2)+":"+digits.slice(2);
+el.value=formatted;
+});
+el.addEventListener("blur",()=>{
+if(el.value&&!valid24HourTime(el.value)){
+message("Format jam harus HH:MM, contoh 09:30 atau 21:00.");
+}
+});
+}
 function validateScheduleTime(start,end){
 const a=scheduleMinutes(start),b=scheduleMinutes(end);
 if(b<=a)return "Jam selesai harus setelah jam mulai.";
@@ -247,8 +265,12 @@ row.append(title,document.createElement("br"),btn);$("scheduleList").appendChild
 });
 }
 async function addSchedule(){
-const unitId=$("scheduleUnit").value,date=$("scheduleDate").value,start=$("scheduleStart").value,end=$("scheduleEnd").value;
+const unitId=$("scheduleUnit").value,date=$("scheduleDate").value,start=$("scheduleStart").value.trim(),end=$("scheduleEnd").value.trim();
 if(!unitId||!date||!start||!end){message("Lengkapi tanggal, unit, dan jam.");return}
+if(!valid24HourTime(start)||!valid24HourTime(end)){
+message("Format jam harus 24 jam. Contoh: 09:30 atau 21:00.");
+return;
+}
 if(date<new Date().toLocaleDateString("en-CA")){message("Tanggal booking tidak boleh lewat.");return}
 const invalid=validateScheduleTime(start,end);if(invalid){message(invalid);return}
 const {data:existing,error:checkError}=await db.from("ps_schedule_blocks").select("start_time,end_time,status").eq("unit_id",unitId).eq("booking_date",date);
@@ -382,6 +404,8 @@ el.textContent=[h,m,s].map(x=>String(x).padStart(2,"0")).join(":");
 }
 $("reportDate").value=new Date().toLocaleDateString("en-CA");
 $("scheduleDate").value=new Date().toLocaleDateString("en-CA");
+attach24HourInput("scheduleStart");
+attach24HourInput("scheduleEnd");
 $("scheduleDate").addEventListener("change",loadSchedules);
 $("scheduleUnit").addEventListener("change",loadSchedules);
 setInterval(updateTimers,1000);
