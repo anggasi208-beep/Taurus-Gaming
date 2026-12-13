@@ -152,14 +152,14 @@ function closeDurationModal(){
 }
 function formatDurationInput(){
  const el=$("durationInput");
- const digits=el.value.replace(/\\D/g,"").slice(0,4);
+ const digits=el.value.replace(/\D/g,"").slice(0,4);
  el.value=digits.length>2?digits.slice(0,2)+":"+digits.slice(2):digits;
 }
 async function confirmStartSession(){
  const id=pendingDurationUnitId;
  if(id===null)return;
- const digits=$("durationInput").value.replace(/\\D/g,"");
- if(!/^\\d{1,4}$/.test(digits)){
+ const digits=$("durationInput").value.replace(/\D/g,"");
+ if(!/^\d{1,4}$/.test(digits)){
   $("durationError").textContent="Masukkan angka saja. Contoh 0040 atau 0245.";
   return;
  }
