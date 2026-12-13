@@ -31,7 +31,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 <main>
 <!-- HALAMAN 1: BERANDA -->
 <section id="homePage" class="page active">
-  <div class="page-heading"><h2>▦ Info Ketersediaan PS Hari Ini</h2></div>
+  <div id="storeClosedNotice" class="notice hidden"><strong>TAURUS GAMING SEDANG TUTUP</strong><br>Jadwal dan daftar harga tetap bisa dilihat. Booking online sementara dinonaktifkan.</div><div class="page-heading"><h2>▦ Info Ketersediaan PS Hari Ini</h2></div>
   <section class="panel">
     <div class="day-buttons"><button class="day-btn active" id="todayBtn" type="button" onclick="chooseDay(0)">HARI INI</button><button class="day-btn" id="tomorrowBtn" type="button" onclick="chooseDay(1)">BESOK</button></div>
     <div class="date-caption" id="selectedDateText">Memuat tanggal...</div>
@@ -162,29 +162,34 @@ function renderPriceTables(){
 }
 renderPriceTables();
 function getSessionStartMinutes(s){const p=jakartaParts(new Date(s.started_at));return Number(p.hour)*60+Number(p.minute)}
+function sessionJakartaDate(s){const p=jakartaParts(new Date(s.started_at));return `${p.year}-${p.month}-${p.day}`}
 function makeCard(unit,dateBlocks,activeSession,date){
- const closing=1050,nowParts=jakartaParts(),isToday=date===jakartaToday(),isPlayingToday=isToday&&unit.status==="digunakan";
+ const closing=1050,nowParts=jakartaParts(),isToday=date===jakartaToday();
+ const isPlayingSelectedDate=!!activeSession&&sessionJakartaDate(activeSession)===date;
  const opening=isToday?Math.max(450,Number(nowParts.hour)*60+Number(nowParts.minute)):450;
- let occupied=(dateBlocks||[]).map(b=>({start:minutes(b.start_time),end:minutes(b.end_time),kind:"booking"}));
- if(activeSession&&isToday)occupied.push({start:Math.max(450,getSessionStartMinutes(activeSession)),end:closing,kind:"playing"});
+ let occupied=(dateBlocks||[]).filter(b=>["booked","perbaikan"].includes(b.status)).map(b=>({start:minutes(b.start_time),end:minutes(b.end_time),kind:b.status==="perbaikan"?"repair":"booking"}));
+ if(isPlayingSelectedDate){const start=getSessionStartMinutes(activeSession),duration=Number(activeSession.duration_minutes)||0;occupied.push({start:Math.max(450,start),end:Math.min(closing,duration?start+duration:closing),kind:"playing"});}
  occupied=occupied.filter(x=>x.end>opening&&x.start<closing).map(x=>({...x,start:Math.max(opening,x.start),end:Math.min(closing,x.end)})).sort((a,b)=>a.start-b.start);
  const current=occupied.find(x=>x.start<=opening&&x.end>opening),next=occupied.find(x=>x.start>opening);
  let status;
- if(unit.status==="perbaikan")status='<div class="status repair">● Sedang perbaikan</div>';
- else if(isPlayingToday||current?.kind==="playing")status='<div class="status busy">● Sedang dimainkan</div>';
+ if(current?.kind==="repair")status='<div class="status repair">● Sedang perbaikan</div>';
+ else if(current?.kind==="repair")status=`<div class="status repair">● Sedang perbaikan sampai jam ${hhmm(current.end)}</div>`;
+ else if(current?.kind==="playing")status='<div class="status busy">● Sedang dimainkan</div>';
  else if(current?.kind==="booking")status=`<div class="status busy">● Sedang di-booking sampai jam ${hhmm(current.end)}</div>`;
  else status=`<div class="status free">● Sedang kosong sampai jam ${next?hhmm(next.start):"17.30"}</div>`;
- const booked=(dateBlocks||[]).slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));
- const bookedHtml=booked.length?booked.map(b=>`<div class="slot booked">${safe(String(b.start_time).slice(0,5).replace(":","."))} s/d ${safe(String(b.end_time).slice(0,5).replace(":","."))} (${durationText(minutes(b.end_time)-minutes(b.start_time))})</div>`).join(""):'<div class="slot empty">Belum ada yang booking</div>';
+ const booked=(dateBlocks||[]).filter(b=>b.status==="booked").slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));
+ const repairRows=(dateBlocks||[]).filter(b=>b.status==="perbaikan").slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));
+ const bookedHtml=[...booked.map(b=>`<div class="slot booked">${safe(String(b.start_time).slice(0,5).replace(":","."))} s/d ${safe(String(b.end_time).slice(0,5).replace(":","."))} (${durationText(minutes(b.end_time)-minutes(b.start_time))})</div>`),...repairRows.map(b=>`<div class="slot booked">PERBAIKAN: ${safe(String(b.start_time).slice(0,5).replace(":","."))} s/d ${safe(String(b.end_time).slice(0,5).replace(":","."))}</div>`)].join("")||'<div class="slot empty">Belum ada yang booking</div>';
  let gaps=[],cursor=opening;
- if(unit.status!=="perbaikan"&&!isPlayingToday)occupied.forEach(o=>{if(o.start>cursor)gaps.push([cursor,o.start]);cursor=Math.max(cursor,o.end)});
- if(unit.status!=="perbaikan"&&!isPlayingToday&&cursor<closing)gaps.push([cursor,closing]);
+ occupied.forEach(o=>{if(o.start>cursor)gaps.push([cursor,o.start]);cursor=Math.max(cursor,o.end)});
+ if(cursor<closing)gaps.push([cursor,closing]);
  const freeHtml=gaps.length?gaps.map(g=>`<div class="slot free">${hhmm(g[0])} s/d ${hhmm(g[1])} (${durationText(g[1]-g[0])})</div>`).join(""):'<div class="slot empty">Tidak ada jam kosong</div>';
  return `<article class="unit-card"><div class="unit-name">${safe(unitTitle(unit))}</div>${status}<div class="card-label">▦ JAM YANG SUDAH DI-BOOKING</div>${bookedHtml}<div class="card-label">▦ JAM KOSONG YANG BISA KAMU BOOKING</div>${freeHtml}</article>`;
 }
 function durationText(min){const h=Math.floor(min/60),m=min%60;if(h&&m)return `${h} jam ${m} menit`;if(h)return `${h} jam`;return `${m} menit`}
 async function loadUnits(){const {data,error}=await db.from("ps_units").select("*").order("id");if(error){console.warn("Gagal memuat unit:",error.message);return}units=data||[];await refreshSchedule()}
 async function loadPrices(){const {data,error}=await db.from("ps_prices").select("*");if(!error&&data){prices=data;renderPriceTables()}else{console.warn("Harga Supabase belum termuat; menampilkan harga default.",error?.message||"");renderPriceTables()}}
+async function loadStoreStatus(){const {data,error}=await db.from("taurus_store_status").select("is_open").eq("id",1).maybeSingle();if(!error){storeIsOpen=data?!!data.is_open:true;$("storeClosedNotice").classList.toggle("hidden",storeIsOpen);document.querySelectorAll(".cta").forEach(b=>{if(b.closest("#homePage")||b.closest("#onsitePage")||b.closest("#rentalPage")){b.disabled=!storeIsOpen;b.style.opacity=storeIsOpen?"1":".45";}})}}
 async function refreshSchedule(){
  if(!selectedDate)return;
  const requestId=++scheduleRequestId;
@@ -192,13 +197,13 @@ async function refreshSchedule(){
  $("selectedDateText").textContent=formatDate(dateBeingLoaded);
  try{
   const [b,s,u]=await Promise.all([
-   db.from("ps_schedule_blocks").select("*").eq("booking_date",dateBeingLoaded).eq("status","booked").order("start_time"),
+   db.from("ps_schedule_blocks").select("*").eq("booking_date",dateBeingLoaded).in("status",["booked","perbaikan"]).order("start_time"),
    db.from("ps_sessions").select("*").eq("status","berjalan"),
    db.from("ps_units").select("*").order("id")
   ]);
   if(requestId!==scheduleRequestId||dateBeingLoaded!==selectedDate)return;
   if(b.error||s.error||u.error){console.warn("Gagal memperbarui jadwal:",b.error?.message||s.error?.message||u.error?.message);return;}
-  blocks=b.data||[];sessions=s.data||[];units=u.data||[];
+  blocks=b.data||[];sessions=s.data||[];units=u.data||[];await loadStoreStatus();
   const ps3=units.filter(x=>String(x.console_type).toUpperCase()==="PS3");
   const ps4=units.filter(x=>String(x.console_type).toUpperCase()==="PS4");
   $("ps3Grid").innerHTML=ps3.map(x=>makeCard(x,blocks.filter(b=>Number(b.unit_id)===Number(x.id)),sessions.find(s=>Number(s.unit_id)===Number(x.id)),dateBeingLoaded)).join("");
@@ -218,10 +223,10 @@ function updateEstimate(){
  $("onsiteDurationText").textContent=d>0?durationText(d):"Isi jam mulai & selesai";
  $("onsitePriceText").textContent=d>0?money(getPrice(type,d)):"-";
 }
-function checkOnsiteAvailability(type,start,duration){const a=minutes(start),z=a+duration;if(a<450||z>1050)return {ok:false,message:"Jam main harus berada dalam jadwal 07.30–17.30."};const candidates=units.filter(u=>String(u.console_type).toUpperCase()===type&&u.status!=="perbaikan"&&(selectedDate!==jakartaToday()||u.status!=="digunakan"));for(const u of candidates){const session=selectedDate===jakartaToday()?sessions.find(s=>Number(s.unit_id)===Number(u.id)):null;if(session)continue;const busy=blocks.filter(b=>Number(b.unit_id)===Number(u.id)).some(b=>a<minutes(b.end_time)&&z>minutes(b.start_time));if(!busy)return {ok:true,unit:u}}return {ok:false,message:"Maaf, belum ada unit "+type+" yang tersedia pada jam dan durasi tersebut. Silakan pilih waktu lain atau hubungi admin."}}
-async function submitOnsite(){const name=$("onsiteName").value.trim(),type=document.querySelector('input[name="onsiteType"]:checked')?.value,start=$("onsiteStart").value,end=$("onsiteEnd").value;if(!name||!type||!start||!end){alert("Lengkapi nama, jenis PS, jam mulai, dan jam selesai.");return}if(!valid24HourTime(start)||!valid24HourTime(end)){alert("Format jam harus 24 jam HH:MM.");return}const duration=minutes(end)-minutes(start);if(duration<=0){alert("Jam selesai harus setelah jam mulai.");return}const now=jakartaParts(),today=jakartaToday();if(minutes(start)<=Number(now.hour)*60+Number(now.minute)&&selectedDate===today){alert("Jam mulai harus setelah waktu sekarang.");return}const avail=checkOnsiteAvailability(type,start,duration);if(!avail.ok){alert(avail.message);return}const price=getPrice(type,duration);const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking main PS di tempat.%0A%0ANama Pelanggan: ${encodeURIComponent(name)}%0AJenis PS: ${type}%0ATanggal: ${encodeURIComponent(formatDate(selectedDate))}%0AJam Mulai: ${encodeURIComponent(start.replace(":","."))}%0AJam Selesai: ${encodeURIComponent(end.replace(":","."))}%0ADurasi: ${encodeURIComponent(durationText(duration))}%0AUnit yang tersedia: ${encodeURIComponent(unitTitle(avail.unit))}%0AEstimasi Harga: ${encodeURIComponent(money(price))}%0A%0AMohon konfirmasi booking dan informasi DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
-function submitRental(){const name=$("rentalName").value.trim(),address=$("rentalAddress").value.trim(),pickup=$("pickupTime").value,back=$("returnTime").value;if(!name||!address||!pickup||!back){alert("Lengkapi nama penyewa, alamat, jam pengambilan, dan jam kembali.");return}if(!valid24HourTime(pickup)||!valid24HourTime(back)){alert("Gunakan format waktu 24 jam.");return}const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking sewa/rental PS.%0A%0ANama Penyewa: ${encodeURIComponent(name)}%0AAlamat Lengkap: ${encodeURIComponent(address)}%0AJam Pengambilan PS: ${encodeURIComponent(pickup)}%0AJam Kembali ke Taurus Gaming: ${encodeURIComponent(back)}%0A%0AMohon konfirmasi ketersediaan unit, biaya sewa, dan DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
-function setupRealtime(){try{realtimeChannel=db.channel("taurus-customer-live").on("postgres_changes",{event:"*",schema:"public",table:"ps_units"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_schedule_blocks"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_sessions"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_prices"},async()=>{await loadPrices()}).subscribe()}catch(e){console.warn("Realtime tidak aktif; polling tetap berjalan",e)}}
+function checkOnsiteAvailability(type,start,duration){const a=minutes(start),z=a+duration;if(a<450||z>1050)return {ok:false,message:"Jam main harus berada dalam jadwal 07.30–17.30."};const candidates=units.filter(u=>String(u.console_type).toUpperCase()===type);for(const u of candidates){const session=sessions.find(s=>Number(s.unit_id)===Number(u.id)&&sessionJakartaDate(s)===selectedDate);if(session){const ss=getSessionStartMinutes(session),se=ss+(Number(session.duration_minutes)||1440);if(a<se&&z>ss)continue;}const busy=blocks.filter(b=>Number(b.unit_id)===Number(u.id)&&["booked","perbaikan"].includes(b.status)).some(b=>a<minutes(b.end_time)&&z>minutes(b.start_time));if(!busy)return {ok:true,unit:u}}return {ok:false,message:"Maaf, belum ada unit "+type+" yang tersedia pada jam dan durasi tersebut. Silakan pilih waktu lain atau hubungi admin."}}
+async function submitOnsite(){if(!storeIsOpen){alert("Taurus Gaming sedang tutup. Booking online belum tersedia.");return}const name=$("onsiteName").value.trim(),type=document.querySelector('input[name="onsiteType"]:checked')?.value,start=$("onsiteStart").value,end=$("onsiteEnd").value;if(!name||!type||!start||!end){alert("Lengkapi nama, jenis PS, jam mulai, dan jam selesai.");return}if(!valid24HourTime(start)||!valid24HourTime(end)){alert("Format jam harus 24 jam HH:MM.");return}const duration=minutes(end)-minutes(start);if(duration<=0){alert("Jam selesai harus setelah jam mulai.");return}const now=jakartaParts(),today=jakartaToday();if(minutes(start)<=Number(now.hour)*60+Number(now.minute)&&selectedDate===today){alert("Jam mulai harus setelah waktu sekarang.");return}const avail=checkOnsiteAvailability(type,start,duration);if(!avail.ok){alert(avail.message);return}const price=getPrice(type,duration);const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking main PS di tempat.%0A%0ANama Pelanggan: ${encodeURIComponent(name)}%0AJenis PS: ${type}%0ATanggal: ${encodeURIComponent(formatDate(selectedDate))}%0AJam Mulai: ${encodeURIComponent(start.replace(":","."))}%0AJam Selesai: ${encodeURIComponent(end.replace(":","."))}%0ADurasi: ${encodeURIComponent(durationText(duration))}%0AUnit yang tersedia: ${encodeURIComponent(unitTitle(avail.unit))}%0AEstimasi Harga: ${encodeURIComponent(money(price))}%0A%0AMohon konfirmasi booking dan informasi DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
+function submitRental(){if(!storeIsOpen){alert("Taurus Gaming sedang tutup. Booking online belum tersedia.");return}const name=$("rentalName").value.trim(),address=$("rentalAddress").value.trim(),pickup=$("pickupTime").value,back=$("returnTime").value;if(!name||!address||!pickup||!back){alert("Lengkapi nama penyewa, alamat, jam pengambilan, dan jam kembali.");return}if(!valid24HourTime(pickup)||!valid24HourTime(back)){alert("Gunakan format waktu 24 jam.");return}const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking sewa/rental PS.%0A%0ANama Penyewa: ${encodeURIComponent(name)}%0AAlamat Lengkap: ${encodeURIComponent(address)}%0AJam Pengambilan PS: ${encodeURIComponent(pickup)}%0AJam Kembali ke Taurus Gaming: ${encodeURIComponent(back)}%0A%0AMohon konfirmasi ketersediaan unit, biaya sewa, dan DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
+function setupRealtime(){try{realtimeChannel=db.channel("taurus-customer-live").on("postgres_changes",{event:"*",schema:"public",table:"ps_units"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_schedule_blocks"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_sessions"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"taurus_store_status"},()=>loadStoreStatus()).on("postgres_changes",{event:"*",schema:"public",table:"ps_prices"},async()=>{await loadPrices()}).subscribe()}catch(e){console.warn("Realtime tidak aktif; polling tetap berjalan",e)}}
 selectedDate=dateOffset(0);$("selectedDateText").textContent=formatDate(selectedDate);
 ["pickupTime","returnTime","onsiteStart","onsiteEnd"].forEach(id=>{const el=$(id);el.addEventListener("input",()=>{let d=el.value.replace(/\D/g,"").slice(0,4);if(d.length>2)d=d.slice(0,2)+":"+d.slice(2);el.value=d;if(id==="onsiteStart"||id==="onsiteEnd")updateEstimate()});el.addEventListener("blur",()=>{if(el.value&&!valid24HourTime(el.value))alert("Gunakan format 24 jam HH:MM, contoh 09:30.")})});
 document.querySelectorAll('input[name="onsiteType"]').forEach(el=>el.addEventListener("change",updateEstimate));
