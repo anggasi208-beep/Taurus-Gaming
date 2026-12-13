@@ -30,7 +30,15 @@ table{width:100%;border-collapse:collapse;font-size:12px;min-width:390px}
 td,th{padding:9px 7px;border-bottom:1px solid #42506a;text-align:left;white-space:nowrap}
 #message{padding:9px 2px;color:#ffce68;overflow-wrap:anywhere;font-size:13px}
 .section-title{margin:18px 2px 10px}.schedule-row{background:#263650;border-radius:8px;padding:11px;margin:8px 0}
-.schedule-row button{margin-top:8px}.booking-day-toggle{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 12px}.booking-day-toggle button{margin:0;padding:13px 8px;background:#34445f;border:1px solid #71819b}.booking-day-toggle button.active{background:var(--blue);border-color:#65cfff;box-shadow:0 0 0 2px #159bd155}.booking-date-label{text-align:center;color:#9fdfff;font-size:13px;font-weight:bold;margin:0 0 10px}
+.schedule-row button{margin-top:8px}
+.duration-modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+.duration-modal.show{display:flex}
+.duration-box{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
+.duration-box h3{margin:0 0 8px}
+.duration-display{font-size:30px;text-align:center;letter-spacing:2px;font-weight:bold;background:#f5f6f8;color:#111;border-radius:9px;padding:14px;margin:12px 0}
+.duration-help{font-size:12px;color:var(--muted);line-height:1.6}
+.duration-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.booking-day-toggle{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 12px}.booking-day-toggle button{margin:0;padding:13px 8px;background:#34445f;border:1px solid #71819b}.booking-day-toggle button.active{background:var(--blue);border-color:#65cfff;box-shadow:0 0 0 2px #159bd155}.booking-date-label{text-align:center;color:#9fdfff;font-size:13px;font-weight:bold;margin:0 0 10px}
 @media(min-width:600px){main{padding:18px}.unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
@@ -70,6 +78,18 @@ td,th{padding:9px 7px;border-bottom:1px solid #42506a;text-align:left;white-spac
 <label>1 jam</label><input id="ps4_60" type="number" min="0" value="8000"><label>3 jam</label><input id="ps4_180" type="number" min="0" value="22000"><label>4 jam</label><input id="ps4_240" type="number" min="0" value="29000"><button class="full" onclick="savePrices()">SIMPAN HARGA</button></div>
 <div class="panel"><h2>Laporan Pemasukan</h2><label>Pilih tanggal</label><input type="date" id="reportDate"><button onclick="loadReport()">LIHAT LAPORAN</button><div id="reportResult"></div><hr><h3>Riwayat Transaksi</h3><div class="tablewrap" id="history">Memuat...</div><button class="gray full" onclick="loadHistory()">MUAT ULANG</button></div>
 <div id="message"></div></section></main>
+<div id="durationModal" class="duration-modal" role="dialog" aria-modal="true" aria-labelledby="durationTitle">
+ <div class="duration-box">
+  <h3 id="durationTitle">Atur Durasi Bermain</h3>
+  <p class="duration-help">Ketik angka saja. Tanda titik dua muncul otomatis. Contoh: 0040 menjadi 00:40 (40 menit), 0245 menjadi 02:45 (2 jam 45 menit).</p>
+  <input id="durationInput" class="duration-display" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00">
+  <p id="durationError" class="duration-help">Minimal 10 menit. Maksimal 24 jam.</p>
+  <div class="duration-actions">
+   <button class="gray" type="button" onclick="closeDurationModal()">BATAL</button>
+   <button class="green" type="button" onclick="confirmStartSession()">MULAI</button>
+  </div>
+ </div>
+</div>
 <script>
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
@@ -115,21 +135,55 @@ function renderUnits(){const frag=document.createDocumentFragment();units.forEac
 async function setRepair(id,repair){const unit=units.find(u=>Number(u.id)===Number(id));if(!unit)return;if(repair&&sessions.some(s=>Number(s.unit_id)===Number(id))){alert("Unit sedang digunakan. Selesaikan sesi terlebih dahulu.");return}if(!confirm(repair?"Jadikan "+unitTitle(unit)+" sebagai unit perbaikan?":"Aktifkan kembali "+unitTitle(unit)+"?"))return;const {error}=await db.from("ps_units").update({status:repair?"perbaikan":"tersedia"}).eq("id",id);if(error){message("Gagal mengubah status unit: "+error.message);return}message(repair?"Unit dipindahkan ke status perbaikan.":"Unit berhasil diaktifkan kembali.");await refresh()}
 function formatCountdown(totalSeconds){const n=Math.max(0,Math.floor(totalSeconds)),h=Math.floor(n/3600),m=Math.floor(n%3600/60),sec=n%60;return [h,m,sec].map(v=>String(v).padStart(2,"0")).join(":")}
 function durationLabel(totalMinutes){const h=Math.floor(totalMinutes/60),m=totalMinutes%60;return (h?h+" jam ":"")+(m?m+" menit":"")||"0 menit"}
-async function startSession(id){
+let pendingDurationUnitId=null;
+function startSession(id){
  const unit=units.find(u=>Number(u.id)===Number(id));
  if(!unit||unit.status==="perbaikan"){alert("Unit sedang dalam perbaikan.");return}
  if(sessions.some(s=>Number(s.unit_id)===Number(id))){alert("Unit sedang digunakan.");return}
- const durationText=prompt("Masukkan durasi dengan format JAM.MENIT. Contoh: 0.45 = 45 menit, 1.30 = 1 jam 30 menit, 2.30 = 2 jam 30 menit. Minimal 10 menit.","1.00");
- if(durationText===null)return;
- const match=durationText.trim().match(/^(\\d{1,2})[.,:](\\d{2})$/);
- if(!match){alert("Gunakan format JAM.MENIT, contoh 0.45 atau 2.30.");return}
- const hours=Number(match[1]),extraMinutes=Number(match[2]),duration=hours*60+extraMinutes;
- if(extraMinutes>59||duration<10||duration>1440){alert("Menit harus 00–59 dan durasi minimal 10 menit, maksimal 24 jam.");return}
+ pendingDurationUnitId=id;
+ $("durationInput").value="";
+ $("durationError").textContent="Minimal 10 menit. Maksimal 24 jam.";
+ $("durationModal").classList.add("show");
+ $("durationInput").focus();
+}
+function closeDurationModal(){
+ $("durationModal").classList.remove("show");
+ pendingDurationUnitId=null;
+}
+function formatDurationInput(){
+ const el=$("durationInput");
+ const digits=el.value.replace(/\\D/g,"").slice(0,4);
+ el.value=digits.length>2?digits.slice(0,2)+":"+digits.slice(2):digits;
+}
+async function confirmStartSession(){
+ const id=pendingDurationUnitId;
+ if(id===null)return;
+ const digits=$("durationInput").value.replace(/\\D/g,"");
+ if(!/^\\d{1,4}$/.test(digits)){
+  $("durationError").textContent="Masukkan angka saja. Contoh 0040 atau 0245.";
+  return;
+ }
+ const padded=digits.padStart(4,"0");
+ const hours=Number(padded.slice(0,2)),extraMinutes=Number(padded.slice(2,4)),duration=hours*60+extraMinutes;
+ if(extraMinutes>59||duration<10||duration>1440){
+  $("durationError").textContent="Durasi tidak valid. Minimal 10 menit; dua angka terakhir harus 00–59.";
+  return;
+ }
+ const unit=units.find(u=>Number(u.id)===Number(id));
+ if(!unit||unit.status==="perbaikan"||sessions.some(x=>Number(x.unit_id)===Number(id))){
+  $("durationError").textContent="Unit sudah tidak tersedia. Muat ulang status unit.";
+  return;
+ }
+ $("durationError").textContent="Memulai sesi...";
  const startedAt=new Date();
  const {data,error}=await db.from("ps_sessions").insert({unit_id:id,customer_name:"Pelanggan",started_at:startedAt.toISOString(),duration_minutes:duration,status:"berjalan"}).select().single();
- if(error){message("Gagal memulai: "+error.message);return}
+ if(error){
+  $("durationError").textContent="Gagal memulai: "+error.message;
+  return;
+ }
+ closeDurationModal();
  message("Permainan dimulai selama "+durationLabel(duration)+".");
- await refresh()
+ await refresh();
 }
 async function processExpiredSessions(){
  const now=Date.now();
@@ -151,7 +205,7 @@ async function summary(){const start=new Date();start.setHours(0,0,0,0);const {d
 async function loadHistory(){const {data,error}=await db.from("ps_payments").select("amount,paid_at,payment_method,session_id").order("paid_at",{ascending:false}).limit(50);if(error){$("history").textContent=error.message;return}if(!data?.length){$("history").textContent="Belum ada transaksi.";return}$("history").innerHTML="<table><tr><th>Waktu</th><th>Sesi</th><th>Metode</th><th>Nominal</th></tr>"+data.map(p=>`<tr><td>${new Date(p.paid_at).toLocaleString("id-ID")}</td><td>#${p.session_id}</td><td>${escapeHTML(p.payment_method)}</td><td>${money(p.amount)}</td></tr>`).join("")+"</table>"}
 async function loadReport(){const date=$("reportDate").value;if(!date){$("reportResult").textContent="Pilih tanggal.";return}const start=new Date(date+"T00:00:00"),end=new Date(start);end.setDate(end.getDate()+1);const {data,error}=await db.from("ps_payments").select("amount").gte("paid_at",start.toISOString()).lt("paid_at",end.toISOString());if(error){$("reportResult").textContent=error.message;return}const total=(data||[]).reduce((a,b)=>a+Number(b.amount),0);$("reportResult").innerHTML="<h3>"+money(total)+"</h3><p class='small'>"+data.length+" transaksi</p>"}
 function updateTimers(){document.querySelectorAll(".timer").forEach(el=>{const elapsed=Math.max(0,Math.floor((Date.now()-new Date(el.dataset.start))/1000)),duration=Number(el.dataset.duration)||0,sec=duration?Math.max(0,duration*60-elapsed):elapsed;el.textContent=formatCountdown(sec)})}
-$("reportDate").value=indonesiaDate();syncBookingDate();attach24HourInput("scheduleStart");attach24HourInput("scheduleEnd");$("bookingDay").addEventListener("change",()=>{syncBookingDate();loadSchedules()});$("scheduleUnit").addEventListener("change",loadSchedules);setInterval(updateTimers,1000);
+$("durationInput").addEventListener("input",formatDurationInput);$("durationInput").addEventListener("keydown",e=>{if(e.key==="Enter")confirmStartSession();if(e.key==="Escape")closeDurationModal()});$("reportDate").value=indonesiaDate();syncBookingDate();attach24HourInput("scheduleStart");attach24HourInput("scheduleEnd");$("bookingDay").addEventListener("change",()=>{syncBookingDate();loadSchedules()});$("scheduleUnit").addEventListener("change",loadSchedules);setInterval(updateTimers,1000);
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"&&session){recoveryPending=true;recoverySession=true;showReset()}});
 (async()=>{const {data,error}=await db.auth.getSession();if(recoveryPending){if(data.session)recoverySession=true;showReset();return}if(error){showLogin();$("loginMsg").textContent="Gagal memeriksa sesi: "+error.message;return}if(data.session)await checkAdmin(data.session.user.id);else showLogin()})();
 </script>
