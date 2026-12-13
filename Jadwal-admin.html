@@ -160,9 +160,10 @@ function renderPriceTables(){
  const target=$("homePriceGrid");
  if(target)target.innerHTML=html("PS3")+html("PS4");
 }
+renderPriceTables();
 function getSessionStartMinutes(s){const p=jakartaParts(new Date(s.started_at));return Number(p.hour)*60+Number(p.minute)}
 function makeCard(unit,dateBlocks,activeSession,date){
- const closing=1050,nowParts=jakartaParts(),isToday=date===jakartaToday();
+ const closing=1050,nowParts=jakartaParts(),isToday=date===jakartaToday(),isPlayingToday=isToday&&unit.status==="digunakan";
  const opening=isToday?Math.max(450,Number(nowParts.hour)*60+Number(nowParts.minute)):450;
  let occupied=(dateBlocks||[]).map(b=>({start:minutes(b.start_time),end:minutes(b.end_time),kind:"booking"}));
  if(activeSession&&isToday)occupied.push({start:Math.max(450,getSessionStartMinutes(activeSession)),end:closing,kind:"playing"});
@@ -170,20 +171,20 @@ function makeCard(unit,dateBlocks,activeSession,date){
  const current=occupied.find(x=>x.start<=opening&&x.end>opening),next=occupied.find(x=>x.start>opening);
  let status;
  if(unit.status==="perbaikan")status='<div class="status repair">● Sedang perbaikan</div>';
- else if(unit.status==="digunakan"||current?.kind==="playing")status='<div class="status busy">● Sedang dimainkan</div>';
+ else if(isPlayingToday||current?.kind==="playing")status='<div class="status busy">● Sedang dimainkan</div>';
  else if(current?.kind==="booking")status=`<div class="status busy">● Sedang di-booking sampai jam ${hhmm(current.end)}</div>`;
  else status=`<div class="status free">● Sedang kosong sampai jam ${next?hhmm(next.start):"17.30"}</div>`;
  const booked=(dateBlocks||[]).slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));
  const bookedHtml=booked.length?booked.map(b=>`<div class="slot booked">${safe(String(b.start_time).slice(0,5).replace(":","."))} s/d ${safe(String(b.end_time).slice(0,5).replace(":","."))} (${durationText(minutes(b.end_time)-minutes(b.start_time))})</div>`).join(""):'<div class="slot empty">Belum ada yang booking</div>';
  let gaps=[],cursor=opening;
- if(unit.status!=="perbaikan"&&unit.status!=="digunakan")occupied.forEach(o=>{if(o.start>cursor)gaps.push([cursor,o.start]);cursor=Math.max(cursor,o.end)});
- if(unit.status!=="perbaikan"&&unit.status!=="digunakan"&&cursor<closing)gaps.push([cursor,closing]);
+ if(unit.status!=="perbaikan"&&!isPlayingToday)occupied.forEach(o=>{if(o.start>cursor)gaps.push([cursor,o.start]);cursor=Math.max(cursor,o.end)});
+ if(unit.status!=="perbaikan"&&!isPlayingToday&&cursor<closing)gaps.push([cursor,closing]);
  const freeHtml=gaps.length?gaps.map(g=>`<div class="slot free">${hhmm(g[0])} s/d ${hhmm(g[1])} (${durationText(g[1]-g[0])})</div>`).join(""):'<div class="slot empty">Tidak ada jam kosong</div>';
  return `<article class="unit-card"><div class="unit-name">${safe(unitTitle(unit))}</div>${status}<div class="card-label">▦ JAM YANG SUDAH DI-BOOKING</div>${bookedHtml}<div class="card-label">▦ JAM KOSONG YANG BISA KAMU BOOKING</div>${freeHtml}</article>`;
 }
 function durationText(min){const h=Math.floor(min/60),m=min%60;if(h&&m)return `${h} jam ${m} menit`;if(h)return `${h} jam`;return `${m} menit`}
 async function loadUnits(){const {data,error}=await db.from("ps_units").select("*").order("id");if(error){console.warn("Gagal memuat unit:",error.message);return}units=data||[];await refreshSchedule()}
-async function loadPrices(){const {data,error}=await db.from("ps_prices").select("*");if(!error&&data){prices=data;renderPriceTables()}else if(error)console.warn("Gagal memuat harga:",error.message)}
+async function loadPrices(){const {data,error}=await db.from("ps_prices").select("*");if(!error&&data){prices=data;renderPriceTables()}else{console.warn("Harga Supabase belum termuat; menampilkan harga default.",error?.message||"");renderPriceTables()}}
 async function refreshSchedule(){
  if(!selectedDate)return;
  const requestId=++scheduleRequestId;
@@ -217,7 +218,7 @@ function updateEstimate(){
  $("onsiteDurationText").textContent=d>0?durationText(d):"Isi jam mulai & selesai";
  $("onsitePriceText").textContent=d>0?money(getPrice(type,d)):"-";
 }
-function checkOnsiteAvailability(type,start,duration){const a=minutes(start),z=a+duration;if(a<450||z>1050)return {ok:false,message:"Jam main harus berada dalam jadwal 07.30–17.30."};const candidates=units.filter(u=>String(u.console_type).toUpperCase()===type&&u.status!=="perbaikan"&&u.status!=="digunakan");for(const u of candidates){const session=selectedDate===jakartaToday()?sessions.find(s=>Number(s.unit_id)===Number(u.id)):null;if(session)continue;const busy=blocks.filter(b=>Number(b.unit_id)===Number(u.id)).some(b=>a<minutes(b.end_time)&&z>minutes(b.start_time));if(!busy)return {ok:true,unit:u}}return {ok:false,message:"Maaf, belum ada unit "+type+" yang tersedia pada jam dan durasi tersebut. Silakan pilih waktu lain atau hubungi admin."}}
+function checkOnsiteAvailability(type,start,duration){const a=minutes(start),z=a+duration;if(a<450||z>1050)return {ok:false,message:"Jam main harus berada dalam jadwal 07.30–17.30."};const candidates=units.filter(u=>String(u.console_type).toUpperCase()===type&&u.status!=="perbaikan"&&(selectedDate!==jakartaToday()||u.status!=="digunakan"));for(const u of candidates){const session=selectedDate===jakartaToday()?sessions.find(s=>Number(s.unit_id)===Number(u.id)):null;if(session)continue;const busy=blocks.filter(b=>Number(b.unit_id)===Number(u.id)).some(b=>a<minutes(b.end_time)&&z>minutes(b.start_time));if(!busy)return {ok:true,unit:u}}return {ok:false,message:"Maaf, belum ada unit "+type+" yang tersedia pada jam dan durasi tersebut. Silakan pilih waktu lain atau hubungi admin."}}
 async function submitOnsite(){const name=$("onsiteName").value.trim(),type=document.querySelector('input[name="onsiteType"]:checked')?.value,start=$("onsiteStart").value,end=$("onsiteEnd").value;if(!name||!type||!start||!end){alert("Lengkapi nama, jenis PS, jam mulai, dan jam selesai.");return}if(!valid24HourTime(start)||!valid24HourTime(end)){alert("Format jam harus 24 jam HH:MM.");return}const duration=minutes(end)-minutes(start);if(duration<=0){alert("Jam selesai harus setelah jam mulai.");return}const now=jakartaParts(),today=jakartaToday();if(minutes(start)<=Number(now.hour)*60+Number(now.minute)&&selectedDate===today){alert("Jam mulai harus setelah waktu sekarang.");return}const avail=checkOnsiteAvailability(type,start,duration);if(!avail.ok){alert(avail.message);return}const price=getPrice(type,duration);const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking main PS di tempat.%0A%0ANama Pelanggan: ${encodeURIComponent(name)}%0AJenis PS: ${type}%0ATanggal: ${encodeURIComponent(formatDate(selectedDate))}%0AJam Mulai: ${encodeURIComponent(start.replace(":","."))}%0AJam Selesai: ${encodeURIComponent(end.replace(":","."))}%0ADurasi: ${encodeURIComponent(durationText(duration))}%0AUnit yang tersedia: ${encodeURIComponent(unitTitle(avail.unit))}%0AEstimasi Harga: ${encodeURIComponent(money(price))}%0A%0AMohon konfirmasi booking dan informasi DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
 function submitRental(){const name=$("rentalName").value.trim(),address=$("rentalAddress").value.trim(),pickup=$("pickupTime").value,back=$("returnTime").value;if(!name||!address||!pickup||!back){alert("Lengkapi nama penyewa, alamat, jam pengambilan, dan jam kembali.");return}if(!valid24HourTime(pickup)||!valid24HourTime(back)){alert("Gunakan format waktu 24 jam.");return}const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking sewa/rental PS.%0A%0ANama Penyewa: ${encodeURIComponent(name)}%0AAlamat Lengkap: ${encodeURIComponent(address)}%0AJam Pengambilan PS: ${encodeURIComponent(pickup)}%0AJam Kembali ke Taurus Gaming: ${encodeURIComponent(back)}%0A%0AMohon konfirmasi ketersediaan unit, biaya sewa, dan DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
 function setupRealtime(){try{realtimeChannel=db.channel("taurus-customer-live").on("postgres_changes",{event:"*",schema:"public",table:"ps_units"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_schedule_blocks"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_sessions"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_prices"},async()=>{await loadPrices()}).subscribe()}catch(e){console.warn("Realtime tidak aktif; polling tetap berjalan",e)}}
