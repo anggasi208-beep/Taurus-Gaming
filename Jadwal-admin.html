@@ -2,415 +2,172 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TAURUS GAMING - Jadwal PS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#26003f">
+<title>TAURUS GAMING - Booking PlayStation</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif}
-.hidden{display:none!important}
-header{background:#1b263b;padding:22px 15px;text-align:center}
-header h1{color:#62d6ff;margin:0;font-size:27px}
-header p{color:#bdc9dc;line-height:1.5;margin:10px auto 0;max-width:620px;font-size:14px}
-main{max-width:820px;margin:auto;padding:13px}
-.panel{background:#1c273b;border:1px solid #34445f;border-radius:13px;padding:15px;margin-bottom:14px}
-h2{font-size:19px;margin:0 0 12px}
-h3{font-size:16px;margin:0 0 10px}
-.small{color:#aab8ce;font-size:12px;line-height:1.6}
-.day-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.day-btn{border:1px solid #52617a;border-radius:9px;background:#263650;color:#fff;padding:12px 7px;font-weight:bold;font-size:13px;cursor:pointer}
-.day-btn.active{background:#159bd1;border-color:#159bd1}
-.date-caption{text-align:center;color:#d9e4f4;font-size:13px;margin:8px 0 14px}
-.group-title{font-size:19px;margin:18px 2px 10px;color:#62d6ff}
-.unit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.unit-card{background:#1c273b;border:1px solid #34445f;border-radius:11px;padding:11px;min-width:0}
-.unit-name{font-weight:bold;font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}
-.status{font-size:12px;font-weight:bold;margin-bottom:10px}
-.free{color:#60e5a4}.playing{color:#ffce68}.repair{color:#ff8585}
-.card-label{font-size:10px;letter-spacing:.2px;color:#aab8ce;font-weight:bold;margin:10px 0 5px;line-height:1.4}
-.card-content{font-size:12px;line-height:1.55;overflow-wrap:anywhere}
-.booking-slot{background:#263650;border-radius:6px;padding:6px 7px;margin:5px 0;color:#ffcf72}
-.free-slot{background:#123b36;border-radius:6px;padding:6px 7px;margin:5px 0;color:#75e4b7}
-.empty{color:#aab8ce;font-style:italic}
-label{display:block;margin:11px 0 5px;color:#d9e4f4;font-size:13px}
-input,select{width:100%;padding:12px;margin:3px 0 7px;border-radius:8px;border:1px solid #52617a;font-size:16px;background:#f5f6f8;color:#111}
-button.primary{width:100%;border:0;border-radius:8px;background:#168b65;color:#fff;padding:14px;font-size:14px;font-weight:bold;margin-top:9px;cursor:pointer}
-button.secondary{width:100%;border:0;border-radius:8px;background:#159bd1;color:#fff;padding:13px;font-weight:bold;margin-top:8px;cursor:pointer}
-.note{text-align:center;font-size:10px;color:#aab8ce;letter-spacing:.25px;line-height:1.5;margin:8px 0 0}
-.contact{text-align:center}
-.contact-number{display:inline-block;color:#62d6ff;font-size:22px;font-weight:bold;text-decoration:none;margin:5px 0}
-footer{text-align:center;padding:10px 12px 28px;color:#d9e4f4;font-size:13px;line-height:1.8}
-footer strong{display:block;color:#62d6ff;font-size:15px;margin-bottom:4px}
-footer a{color:inherit;text-decoration:none}
-@media(max-width:360px){.unit-card{padding:9px}.unit-name{font-size:13px}.card-content{font-size:11px}.card-label{font-size:9px}}
+:root{--bg:#180027;--bg2:#26003f;--panel:#f7edff;--panel2:#ead7fa;--purple:#7800bd;--violet:#b52cff;--pink:#e34cff;--ink:#2a1040;--muted:#715d80;--green:#138a48;--greenbg:#d9f4df;--red:#a92b42;--redbg:#ffe1e7;--line:#d7b5ed;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at top,#3c075b 0,#1b002d 48%,#12001f 100%);color:#fff;font-family:Arial,Helvetica,sans-serif}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit}
+.site-header{max-width:1050px;margin:0 auto;padding:18px 15px 15px;text-align:center;position:relative;border-bottom:3px solid #b72cff;border-radius:0 0 28px 28px;box-shadow:0 5px 18px #b52cff55;background:linear-gradient(180deg,#26003f,#31004d)}
+.brand-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#f5eaff}.brand-icons{letter-spacing:5px;color:#e3aaff;font-size:20px}.brand-gamepad{font-size:27px}.brand-title{font-size:clamp(30px,7vw,56px);font-weight:1000;font-style:italic;letter-spacing:-2px;margin:5px 0 0;text-shadow:0 2px 12px #b52cff88}.brand-title span{color:#d75bff}.tagline{font-size:clamp(12px,3vw,17px);font-style:italic;margin:3px 0 0;color:#f8eaff}
+main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:none}.page.active{display:block}.page-heading{text-align:center;margin:18px 0 17px}.page-heading h2{font-size:clamp(22px,5vw,34px);margin:0 0 7px}.page-heading p{margin:0;color:#e7d4f5;font-size:14px;line-height:1.5}.back-row{margin:8px 0 0}.back-btn{border:0;background:transparent;color:#f1dfff;font-weight:bold;padding:8px 0;font-size:15px}
+.panel{background:var(--panel);color:var(--ink);border:2px solid #d88aff;border-radius:20px;padding:13px;margin:13px 0;box-shadow:0 0 12px #c33cff66, inset 0 0 12px #fff}.panel-title{font-size:18px;text-align:center;margin:0 0 12px;color:#4c0875}.muted{color:var(--muted)}.small{font-size:12px;line-height:1.55}.hidden{display:none!important}
+.day-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.day-btn{padding:12px 8px;border:1px solid #b78bd1;border-radius:12px;background:#f4e9ff;color:#4a176a;font-weight:800}.day-btn.active{background:linear-gradient(135deg,#7600b8,#bd35ff);color:white;border-color:#a900ef}.date-caption{text-align:center;color:#4a176a;font-weight:700;margin:10px 0 2px}
+.section-title{font-size:20px;color:#f4dfff;margin:20px 2px 10px}.schedule-type{background:#f4eaff;border:2px solid #d58aff;border-radius:18px;padding:10px;margin:12px 0;box-shadow:0 0 12px #b52cff55}.type-layout{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:stretch}.type-label{background:linear-gradient(160deg,#8e00d5,#43006d);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;font-weight:900;font-size:18px;gap:5px}.type-label .console-icon{font-size:30px}.unit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.unit-card{background:#fff;border:1px solid #d9c2e8;border-radius:12px;padding:9px;min-width:0;color:#261037}.unit-name{background:#4b0870;color:#fff;border-radius:9px;padding:5px 6px;text-align:center;font-weight:900;font-size:13px;margin-bottom:7px}.status{font-size:12px;font-weight:800;line-height:1.3;margin:5px 0 8px}.status.free{color:#087a36}.status.busy{color:#a65d00}.status.repair{color:#b42338}.card-label{font-size:10px;font-weight:900;line-height:1.25;margin:8px 0 4px;color:#39204c}.slot{border-radius:7px;padding:5px 6px;margin:4px 0;font-size:11px;line-height:1.35;overflow-wrap:anywhere}.slot.booked{background:var(--redbg);color:#8c1830}.slot.free{background:var(--greenbg);color:#08622c}.slot.empty{background:#f2edf5;color:#786b81;font-style:italic}.loading{color:#f4e6ff;text-align:center;padding:16px}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.price-card{background:#fff;border:1px solid #d6b5eb;border-radius:13px;overflow:hidden;color:#241033}.price-head{background:linear-gradient(135deg,#4c086e,#8700c7);color:#fff;text-align:center;font-size:18px;font-weight:900;padding:9px}.price-row{display:flex;justify-content:space-between;gap:5px;padding:7px 8px;border-bottom:1px solid #e5d6ef;font-size:12px}.price-row:last-child{border:0;background:#efd9ff;font-weight:900}.price-row strong{white-space:nowrap}
+.cta{display:block;width:min(100%,410px);margin:17px auto 12px;padding:13px 18px;border:2px solid #f0caff;border-radius:40px;background:linear-gradient(100deg,#7600b5,#bd35ff,#7600b5);color:white;font-weight:900;font-size:19px;line-height:1.2;text-align:center;box-shadow:0 0 14px #d64bff88}.cta span{display:block}.nav-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0}.nav-tile{background:linear-gradient(150deg,#4c086b,#27003e);border:1px solid #d78bff;border-radius:13px;color:#fff;padding:10px 5px;text-align:center;text-decoration:none;min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-weight:800;font-size:11px;box-shadow:0 0 8px #c83dff66}.nav-tile .ico{font-size:22px;color:#e3a6ff}.contact-panel{background:linear-gradient(135deg,#3b0754,#210034);border:2px solid #d78bff;border-radius:18px;padding:13px;text-align:center;box-shadow:0 0 12px #bd35ff55}.contact-panel a{display:inline-block;margin-top:7px;color:#fff;font-size:21px;font-weight:900;text-decoration:none;border:1px solid #e9baff;border-radius:28px;padding:8px 20px;background:#7100aa}
+.choice-card{display:grid;grid-template-columns:62px minmax(0,1fr) 22px;gap:12px;align-items:center;background:#f6edff;color:#321047;border:2px solid #d77aff;border-radius:20px;padding:19px 14px;margin:17px auto;width:min(100%,680px);min-height:112px;text-decoration:none;box-shadow:0 0 12px #c13cff66}.choice-icon{font-size:38px;text-align:center}.choice-text{font-size:clamp(18px,4.5vw,27px);font-weight:900;line-height:1.16}.choice-arrow{font-size:30px;font-weight:900;color:#5b087e;text-align:right}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:8px 0}.field label{display:block;color:#35134a;font-size:13px;font-weight:900;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #b994d1;border-radius:10px;background:#fff;color:#241033;font-size:16px;min-height:46px}.field input:focus,.field select:focus{outline:2px solid #b52cff}.radio-row{display:flex;gap:8px}.radio-option{flex:1;text-align:center;border:1px solid #b994d1;border-radius:10px;padding:11px;background:white;font-weight:900;color:#38144c}.radio-option:has(input:checked){background:#ead2ff;border:2px solid #9700d4}.radio-option input{width:auto;min-height:0;margin-right:5px;accent-color:#8500bd}.estimate{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#ead7fa;border-radius:12px;padding:11px;margin:10px 0;color:#35134a}.estimate strong{display:block;font-size:17px;margin-top:3px}.rules-list{list-style:none;margin:0;padding:0}.rules-list li{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #dfc9ee;color:#241033;font-size:13px;line-height:1.4;font-weight:600}.rules-list li:last-child{border:0}.num{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9a00db,#47006e);color:#fff;font-weight:900}.button-note{text-align:center;color:#6c557d;font-size:11px;line-height:1.5;margin:8px 0}.notice{background:#fff4d8;color:#704700;border-radius:9px;padding:9px;font-size:12px;line-height:1.5;margin:9px 0}.footer{text-align:center;color:#e6d2f4;font-size:11px;padding:18px 8px 28px;line-height:1.7}
+@media(max-width:540px){main{padding:10px}.panel{padding:11px}.type-layout{grid-template-columns:62px minmax(0,1fr);gap:7px}.type-label{font-size:15px}.unit-grid{gap:6px}.unit-card{padding:7px}.unit-name{font-size:11px}.status{font-size:10px}.card-label{font-size:9px}.slot{font-size:10px;padding:5px}.price-row{font-size:11px;padding:7px 6px}.nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-tile{min-height:72px}.choice-card{grid-template-columns:48px minmax(0,1fr) 18px;padding:16px 11px;min-height:94px}.choice-icon{font-size:30px}.choice-arrow{font-size:25px}.form-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-<h1>TAURUS GAMING</h1>
-<p>Ini web buat cek jadwal PS kosong dan bisa buat booking online juga guys!!!</p>
+<header class="site-header">
+  <div class="brand-top"><span>▶ PlayStation</span><span class="brand-gamepad">🎮</span><span class="brand-icons">△ ○ × □</span></div>
+  <div class="brand-title">TAURUS <span>GAMING</span></div>
+  <p class="tagline">Rental PlayStation • Main Game Favoritmu di Sini!</p>
 </header>
 <main>
-<section class="panel">
-<h2>Pilih Hari</h2>
-<div class="day-buttons">
-<button class="day-btn active" id="todayBtn" type="button" onclick="chooseDay(0)">HARI INI</button>
-<button class="day-btn" id="tomorrowBtn" type="button" onclick="chooseDay(1)">BESOK</button>
-</div>
-<div class="date-caption" id="selectedDateText">Memuat tanggal...</div>
-<p class="small">Jadwal yang tampil mengikuti booking yang sudah dikonfirmasi admin dan sesi bermain yang sedang berjalan.</p>
+<!-- HALAMAN 1: BERANDA -->
+<section id="homePage" class="page active">
+  <div class="page-heading"><h2>▦ Info Ketersediaan PS Hari Ini</h2></div>
+  <section class="panel">
+    <div class="day-buttons"><button class="day-btn active" id="todayBtn" type="button" onclick="chooseDay(0)">HARI INI</button><button class="day-btn" id="tomorrowBtn" type="button" onclick="chooseDay(1)">BESOK</button></div>
+    <div class="date-caption" id="selectedDateText">Memuat tanggal...</div>
+  </section>
+  <div id="scheduleLoading" class="loading">Memuat jadwal PlayStation...</div>
+  <div id="ps3Section" class="hidden"><h3 class="section-title">JADWAL PS3</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon">🎮</span>PS3</div><div id="ps3Grid" class="unit-grid"></div></div></section></div>
+  <div id="ps4Section" class="hidden"><h3 class="section-title">JADWAL PS4</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon">🎮</span>PS4</div><div id="ps4Grid" class="unit-grid"></div></div></section></div>
+  <section class="panel" id="homePrices"><h3 class="panel-title">Daftar Harga Sewa PlayStation</h3><div id="homePriceGrid" class="price-grid"></div></section>
+  <button class="cta" onclick="showPage('choicePage')"><span>Klik Disini untuk</span><span>Lanjut Booking Online　›</span></button>
+  <nav class="nav-grid">
+    <a class="nav-tile" href="#rules" onclick="showPage('rulesPage');return false"><span class="ico">🎮</span>Aturan Bermain</a>
+    <a class="nav-tile" href="https://wa.me/6283113359440?text=Halo%20Admin%20Taurus%20Gaming%2C%20saya%20ingin%20bertanya%20tentang%20info%20turnamen." target="_blank" rel="noopener"><span class="ico">🏆</span>Info Turnamen<br>PS Terdekat</a>
+    <a class="nav-tile" href="https://maps.google.com/?q=KP+Salakopi+Haurwangi+Cianjur" target="_blank" rel="noopener"><span class="ico">📍</span>Alamat<br>Taurus Gaming</a>
+    <a class="nav-tile" href="https://wa.me/6283113359440?text=Halo%20Admin%2C%20saya%20ingin%20melihat%20daftar%20menu%20cemilan%20dan%20minuman." target="_blank" rel="noopener"><span class="ico">🥤</span>Daftar Menu<br>Cemilan & Minuman</a>
+  </nav>
+  <section class="contact-panel"><div><strong>Klik Nomor Admin Ini untuk Bertanya Langsung via WA</strong></div><a href="https://wa.me/6283113359440" target="_blank" rel="noopener">☏ 0831-1335-9440</a></section>
 </section>
 
-<h2 class="group-title">JADWAL PS KOSONG SAAT INI:</h2>
-<div id="scheduleLoading" class="panel small">Memuat jadwal PlayStation...</div>
-
-<div id="ps3Section" class="hidden">
-<h2 class="group-title">JADWAL PS3</h2>
-<div id="ps3Grid" class="unit-grid"></div>
-</div>
-
-<div id="ps4Section" class="hidden">
-<h2 class="group-title">JADWAL PS4</h2>
-<div id="ps4Grid" class="unit-grid"></div>
-</div>
-
-<section class="panel" style="margin-top:20px">
-<div class="small" style="font-weight:bold;margin-bottom:7px">CARA BOOKING</div>
-<p class="small">Kalo mau booking online/via WA bisa isi data dibawah ini dan klik "AJUKAN BOOKING SEKARANG" yaa guys..</p>
-
-<h2 style="font-size:22px;margin:17px 0 7px">AJUKAN BOOKING SEKARANG</h2>
-<div class="small" style="font-weight:bold;margin-bottom:10px">MASUKAN DATA BOOKINGAN MU..</div>
-
-<label>Pilih hari yg mau kamu booking</label>
-<div class="day-buttons">
-<button class="day-btn active" id="formTodayBtn" type="button" onclick="chooseDay(0)">HARI INI</button>
-<button class="day-btn" id="formTomorrowBtn" type="button" onclick="chooseDay(1)">BESOK</button>
-</div>
-
-<label>Pilih unit PS yang mau dimainkan</label>
-<select id="bookingUnit"><option value="">Memuat unit...</option></select>
-
-<label>Nama yang mau main</label>
-<input id="customerName" type="text" maxlength="80" placeholder="Masukkan nama kamu">
-
-<label>Jam mulai (format 24 jam)</label>
-<input id="startTime" type="text" value="09:00" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off">
-
-<label>Jam selesai (format 24 jam)</label>
-<input id="endTime" type="text" value="10:00" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off">
-
-<p class="small">Gunakan format 00:00–23:59. Contoh: 09:30 atau 17:15. Tidak menggunakan AM/PM.</p>
-
-<button class="primary" type="button" onclick="sendBooking()">AJUKAN BOOKING SEKARANG</button>
-<p class="note">SETELAH DIKLIK AJUKAN AKAN DIARAHKAN OTOMATIS KE WA ADMIN</p>
-<p class="small" style="margin-top:12px">Booking online tersedia pukul 07.30–17.30. Booking baru dianggap terkunci setelah dikonfirmasi admin.</p>
+<!-- HALAMAN 2: PILIH JENIS BOOKING -->
+<section id="choicePage" class="page">
+  <div class="back-row"><button class="back-btn" onclick="showPage('homePage')">‹ Kembali</button></div>
+  <div class="page-heading"><h2>▣ Pilih Jenis Booking</h2><p>Silakan pilih layanan booking yang kamu inginkan.</p></div>
+  <a href="#" class="choice-card" onclick="showPage('onsitePage');return false"><span class="choice-icon">🎮</span><span class="choice-text">Booking Main PS<br>di Tempat</span><span class="choice-arrow">›</span></a>
+  <a href="#" class="choice-card" onclick="showPage('rentalPage');return false"><span class="choice-icon">🚚</span><span class="choice-text">Booking Sewa /<br>Rental PS</span><span class="choice-arrow">›</span></a>
 </section>
 
-<section class="panel contact">
-<h2>MAU TANYA LANGSUNG KE ADMIN?</h2>
-<a class="contact-number" href="https://wa.me/6283113359440" target="_blank" rel="noopener">083113359440</a>
-<p class="small">Tekan nomor di atas untuk menghubungi admin melalui WhatsApp.</p>
+<!-- HALAMAN 3: BOOKING MAIN DI TEMPAT -->
+<section id="onsitePage" class="page">
+  <div class="back-row"><button class="back-btn" onclick="showPage('choicePage')">‹ Kembali</button></div>
+  <div class="page-heading"><h2>🎮 Booking Main PS di Tempat</h2><p>Isi data booking sesuai rencana bermain kamu.</p></div>
+  <section class="panel"><h3 class="panel-title">Daftar Harga Main di Tempat</h3><div id="onsitePriceGrid" class="price-grid"></div></section>
+  <section class="panel">
+    <div class="field"><label for="onsiteName">Nama Pelanggan <b style="color:#c00">*</b></label><input id="onsiteName" maxlength="80" placeholder="Masukkan nama kamu" autocomplete="name"></div>
+    <div class="field"><label>Jenis PS <b style="color:#c00">*</b></label><div class="radio-row"><label class="radio-option"><input type="radio" name="onsiteType" value="PS3" checked onchange="updateDurationOptions()"> PS3</label><label class="radio-option"><input type="radio" name="onsiteType" value="PS4" onchange="updateDurationOptions()"> PS4</label></div></div>
+    <div class="form-grid"><div class="field"><label for="onsiteStart">Jam Mulai Main <b style="color:#c00">*</b></label><select id="onsiteStart"></select></div><div class="field"><label for="onsiteDuration">Durasi Main <b style="color:#c00">*</b></label><select id="onsiteDuration" onchange="updateEstimate()"></select></div></div>
+    <div class="estimate"><div>Durasi Main<strong id="onsiteDurationText">Pilih durasi</strong></div><div>Estimasi Harga<strong id="onsitePriceText">-</strong></div></div>
+    <button class="cta" type="button" onclick="submitOnsite()"><span>Klik Selesai dan Ajukan</span><span>Booking Sekarang</span></button>
+    <p class="button-note">Klik tombol di atas jika sudah yakin dengan jam main yang ingin kamu mainkan.</p>
+  </section>
+  <section class="panel"><h3 class="panel-title">Ketentuan & Aturan Sewa/Booking</h3><ol class="rules-list">
+    <li><span class="num">1</span><span>DP sebesar 50% dari total biaya bermain (opsional).</span></li>
+    <li><span class="num">2</span><span>Tanpa DP tetap boleh melakukan booking, tapi tidak menjamin unit tersedia saat pelanggan tiba.</span></li>
+    <li><span class="num">3</span><span>Pelanggan yang sudah membayar DP mendapat prioritas bermain.</span></li>
+    <li><span class="num">4</span><span>Jika batal bermain, uang DP yang dikembalikan hanya 50%.</span></li>
+    <li><span class="num">5</span><span>Diharapkan datang minimal 5 menit sebelum waktu main yang kamu pilih, karena waktunya akan berjalan sesuai jadwal.</span></li>
+    <li><span class="num">6</span><span>Pertanyaan atau pemesanan makanan/minuman lainnya bisa ditambahkan sendiri di WA Admin jika ingin siap makan sambil main.</span></li>
+  </ol></section>
 </section>
+
+<!-- HALAMAN 4: BOOKING SEWA / RENTAL -->
+<section id="rentalPage" class="page">
+  <div class="back-row"><button class="back-btn" onclick="showPage('choicePage')">‹ Kembali</button></div>
+  <div class="page-heading"><h2>🚚 Booking Sewa / Rental PS</h2><p>Isi data penyewaan sesuai kebutuhan kamu.</p></div>
+  <section class="panel">
+    <div class="field"><label for="rentalName">Nama Penyewa <b style="color:#c00">*</b></label><input id="rentalName" maxlength="80" placeholder="Masukkan nama kamu"></div>
+    <div class="field"><label for="rentalAddress">Alamat Lengkap <b style="color:#c00">*</b></label><input id="rentalAddress" maxlength="250" placeholder="Masukkan alamat lengkap (rumah/domisili)"></div>
+    <div class="field"><label for="pickupTime">Jam Pengambilan PS <b style="color:#c00">*</b></label><input id="pickupTime" type="text" value="09:00" inputmode="numeric" maxlength="5" placeholder="HH:MM"></div>
+    <div class="field"><label for="returnTime">Jam Kembali ke Taurus Gaming <b style="color:#c00">*</b></label><input id="returnTime" type="text" value="17:00" inputmode="numeric" maxlength="5" placeholder="HH:MM"></div>
+    <button class="cta" type="button" onclick="submitRental()"><span>Klik Selesai dan Ajukan</span><span>Booking Sekarang</span></button>
+  </section>
+  <section class="panel"><h3 class="panel-title">Ketentuan & Aturan Sewa/Booking</h3><ol class="rules-list">
+    <li><span class="num">1</span><span>Siapkan KTP / SIM / Kartu Pelajar saat pengambilan PS.</span></li>
+    <li><span class="num">2</span><span>DP sebesar 50% dari total sewa.</span></li>
+    <li><span class="num">3</span><span>Kerusakan dan kehilangan unit akibat kelalaian penyewa menjadi tanggung jawab penyewa (sesuai KTP yang dijaminkan).</span></li>
+    <li><span class="num">4</span><span>Pengantaran PS yang terlambat dari jam kesepakatan akan dihitung normal per jam seperti main PS biasa.</span></li>
+    <li><span class="num">5</span><span>Tanpa DP tetap boleh melakukan booking, tapi tidak menjamin unit tersedia saat pelanggan tiba.</span></li>
+    <li><span class="num">6</span><span>Penyewa yang sudah membayar DP mendapat prioritas bermain/sewa.</span></li>
+    <li><span class="num">7</span><span>Jika batal sewa, uang DP yang dikembalikan hanya 50%.</span></li>
+    <li><span class="num">8</span><span>Diharapkan datang minimal 5 menit sebelum waktu main yang kamu pilih, karena waktunya akan berjalan sesuai jadwal.</span></li>
+    <li><span class="num">9</span><span>Pertanyaan atau pemesanan makanan/minuman lainnya bisa ditambahkan sendiri di WA Admin jika ingin siap makan sambil main.</span></li>
+  </ol></section>
+</section>
+
+<section id="rulesPage" class="page"><div class="back-row"><button class="back-btn" onclick="showPage('homePage')">‹ Kembali</button></div><div class="page-heading"><h2>Aturan Bermain di Taurus Gaming</h2></div><section class="panel"><p class="muted">Untuk aturan booking main di tempat, silakan lihat bagian Ketentuan & Aturan Sewa/Booking pada halaman booking.</p><p class="muted">Untuk pertanyaan lebih lanjut, hubungi admin melalui WhatsApp.</p><a class="cta" href="https://wa.me/6283113359440" target="_blank" rel="noopener">Hubungi Admin via WhatsApp</a></section></section>
+<div class="footer">TAURUS GAMING • Rental PlayStation • Main Game Favoritmu di Sini!<br>KP. Salakopi RT.03 RW.12, Desa/Kec. Haurwangi, Cianjur</div>
 </main>
-
-<footer>
-<strong>ALAMAT TAURUS GAMING</strong>
-KP. Salakopi RT.03 RW.12, Desa/Kec. Haurwangi, Cianjur<br>
-#Taurus_gumilar_Gaming!!
-</footer>
-
 <script>
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
 const WHATSAPP_NUMBER="6283113359440";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-
-let units=[],blocks=[],sessions=[],selectedOffset=0,selectedDate="";
-let lastScheduleRenderKey=null,scheduleRequestId=0;
-
+let units=[],blocks=[],sessions=[],prices=[],selectedOffset=0,selectedDate="",realtimeChannel=null;
+const DEFAULT_PRICES={PS3:{60:5000,180:14000,240:18000,extra:4500},PS4:{60:8000,120:15000,180:22000,240:30000,extra:7500}};
 function jakartaParts(date=new Date()){
-const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
-const out={};
-parts.forEach(p=>out[p.type]=p.value);
-return out;
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);const out={};parts.forEach(p=>out[p.type]=p.value);return out;
 }
-
-function dateOffset(offset){
-const p=jakartaParts();
-const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+offset));
-return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
-}
-
+function dateOffset(offset){const p=jakartaParts();const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+offset));return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
 function jakartaToday(){return dateOffset(0)}
 function valid24HourTime(t){return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(t))}
-
-function attach24HourInput(id){
-const el=$(id);
-if(!el)return;
-el.addEventListener("input",()=>{
-let digits=el.value.replace(/\D/g,"").slice(0,4);
-if(digits.length>2)digits=digits.slice(0,2)+":"+digits.slice(2);
-el.value=digits;
-});
-el.addEventListener("blur",()=>{
-if(el.value&&!valid24HourTime(el.value))alert("Format jam harus HH:MM, contoh 09:30 atau 17:15.");
-});
-}
-
-function minutes(t){
-const a=String(t).slice(0,5).split(":").map(Number);
-return a[0]*60+a[1];
-}
-
-function hhmm(n){
-return String(Math.floor(n/60)).padStart(2,"0")+"."+String(n%60).padStart(2,"0");
-}
-
-function safe(s){
-return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function formatDate(d){
-const [y,m,day]=d.split("-").map(Number);
-return new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(Date.UTC(y,m-1,day,5)));
-}
-
-function unitTitle(u){
-const raw=String(u.unit_name||"").trim();
-const match=raw.match(/^(PS[34])[- _]?(\d+)$/i);
-if(match)return match[1].toUpperCase()+" Nomor "+match[2];
-if(/nomor/i.test(raw))return raw;
-return raw;
-}
-
-function chooseDay(offset){
-selectedOffset=offset;
-selectedDate=dateOffset(offset);
-lastScheduleRenderKey=null;
-
-$("todayBtn").classList.toggle("active",offset===0);
-$("tomorrowBtn").classList.toggle("active",offset===1);
-$("formTodayBtn").classList.toggle("active",offset===0);
-$("formTomorrowBtn").classList.toggle("active",offset===1);
-$("selectedDateText").textContent=formatDate(selectedDate);
-
-refreshSchedule();
-}
-
-function getSessionStartMinutes(session){
-const p=jakartaParts(new Date(session.started_at));
-return Number(p.hour)*60+Number(p.minute);
-}
-
+function minutes(t){const a=String(t).slice(0,5).split(":").map(Number);return a[0]*60+a[1]}
+function hhmm(n){return String(Math.floor(n/60)).padStart(2,"0")+"."+String(n%60).padStart(2,"0")}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatDate(d){const [y,m,day]=d.split("-").map(Number);return new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(Date.UTC(y,m-1,day,5)))}
+function money(n){return "Rp"+Math.round(Number(n)||0).toLocaleString("id-ID")}
+function unitTitle(u){const raw=String(u.unit_name||"").trim();const m=raw.match(/^(PS[34])[- _]?(\d+)$/i);return m?m[1].toUpperCase()+" Nomor "+m[2]:raw}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"});if(id==="onsitePage"){updateDurationOptions();updateEstimate()}}
+function chooseDay(offset){selectedOffset=offset;selectedDate=dateOffset(offset);$("todayBtn").classList.toggle("active",offset===0);$("tomorrowBtn").classList.toggle("active",offset===1);$("selectedDateText").textContent=formatDate(selectedDate);refreshSchedule()}
+function priceConfig(type){const p={...DEFAULT_PRICES[type]};prices.filter(x=>String(x.console_type).toUpperCase()===type).forEach(x=>{const d=Number(x.duration_minutes),v=Number(x.price);if(type==="PS3"&&d===240&&v===17000)return;if(type==="PS4"&&d===240&&v===29000)return;p[d]=v});let extra=DEFAULT_PRICES[type].extra;if(type==="PS3"&&p[300]!==undefined&&p[240]!==undefined)extra=p[300]-p[240];if(type==="PS4"&&p[240]!==undefined)extra=p[240]/4;return {...p,extra}}
+function getPrice(type,duration){const p=priceConfig(type);if(type==="PS3"){if(duration===60)return p[60];if(duration===180)return p[180];if(duration===240)return p[240];if(duration>240)return p[240]+((duration-240)/60)*p.extra;return (duration/60)*p[60]}if(duration===60)return p[60];if(duration===120)return p[120]??DEFAULT_PRICES.PS4[120];if(duration===180)return p[180];if(duration>=240)return (duration/60)*p.extra;return duration/60*p[60]}
+function renderPriceTables(){const html=type=>{const rows=type==="PS3"?[["1 Jam",money(getPrice(type,60))],["3 Jam",money(getPrice(type,180))],["4 Jam",money(getPrice(type,240))],["Di atas 4 Jam",money(priceConfig("PS3").extra)+" / Jam"]]:[["1 Jam",money(getPrice(type,60))],["2 Jam",money(getPrice(type,120))],["3 Jam",money(getPrice(type,180))],["4 Jam / Lebih",money(priceConfig("PS4").extra)+" / Jam"]];return `<div class="price-card"><div class="price-head">🎮 ${type}</div>${rows.map(r=>`<div class="price-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("")}</div>`};const h=html("PS3")+html("PS4");$("homePriceGrid").innerHTML=h;$("onsitePriceGrid").innerHTML=h}
+function getSessionStartMinutes(s){const p=jakartaParts(new Date(s.started_at));return Number(p.hour)*60+Number(p.minute)}
 function makeCard(unit,dateBlocks,activeSession,date){
-let occupied=(dateBlocks||[]).map(b=>({start:minutes(b.start_time),end:minutes(b.end_time),kind:"booking"}));
-
-if(activeSession&&date===jakartaToday()){
-const start=getSessionStartMinutes(activeSession);
-occupied.push({start:Math.max(450,start),end:1050,kind:"playing"});
+ const closing=1050,nowParts=jakartaParts(),isToday=date===jakartaToday();
+ const opening=isToday?Math.max(450,Number(nowParts.hour)*60+Number(nowParts.minute)):450;
+ let occupied=(dateBlocks||[]).map(b=>({start:minutes(b.start_time),end:minutes(b.end_time),kind:"booking"}));
+ if(activeSession&&isToday)occupied.push({start:Math.max(450,getSessionStartMinutes(activeSession)),end:closing,kind:"playing"});
+ occupied=occupied.filter(x=>x.end>opening&&x.start<closing).map(x=>({...x,start:Math.max(opening,x.start),end:Math.min(closing,x.end)})).sort((a,b)=>a.start-b.start);
+ const current=occupied.find(x=>x.start<=opening&&x.end>opening),next=occupied.find(x=>x.start>opening);
+ let status;
+ if(unit.status==="perbaikan")status='<div class="status repair">● Sedang perbaikan</div>';
+ else if(unit.status==="digunakan"||current?.kind==="playing")status='<div class="status busy">● Sedang dimainkan</div>';
+ else if(current?.kind==="booking")status=`<div class="status busy">● Sedang di-booking sampai jam ${hhmm(current.end)}</div>`;
+ else status=`<div class="status free">● Sedang kosong sampai jam ${next?hhmm(next.start):"17.30"}</div>`;
+ const booked=(dateBlocks||[]).slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));
+ const bookedHtml=booked.length?booked.map(b=>`<div class="slot booked">${safe(String(b.start_time).slice(0,5).replace(":","."))} s/d ${safe(String(b.end_time).slice(0,5).replace(":","."))} (${durationText(minutes(b.end_time)-minutes(b.start_time))})</div>`).join(""):'<div class="slot empty">Belum ada yang booking</div>';
+ let gaps=[],cursor=opening;
+ if(unit.status!=="perbaikan"&&unit.status!=="digunakan")occupied.forEach(o=>{if(o.start>cursor)gaps.push([cursor,o.start]);cursor=Math.max(cursor,o.end)});
+ if(unit.status!=="perbaikan"&&unit.status!=="digunakan"&&cursor<closing)gaps.push([cursor,closing]);
+ const freeHtml=gaps.length?gaps.map(g=>`<div class="slot free">${hhmm(g[0])} s/d ${hhmm(g[1])} (${durationText(g[1]-g[0])})</div>`).join(""):'<div class="slot empty">Tidak ada jam kosong</div>';
+ return `<article class="unit-card"><div class="unit-name">${safe(unitTitle(unit))}</div>${status}<div class="card-label">▦ JAM YANG SUDAH DI-BOOKING</div>${bookedHtml}<div class="card-label">▦ JAM KOSONG YANG BISA KAMU BOOKING</div>${freeHtml}</article>`;
 }
-
-occupied=occupied.filter(x=>x.end>450&&x.start<1050).map(x=>({...x,start:Math.max(450,x.start),end:Math.min(1050,x.end)})).sort((a,b)=>a.start-b.start);
-
-const name=unitTitle(unit);
-
-const status=activeSession&&date===jakartaToday()
-?'<div class="status playing">● Sedang dimainkan</div>'
-:unit.status==="perbaikan"
-?'<div class="status repair">● Sedang perbaikan</div>'
-:'<div class="status free">● Sedang kosong</div>';
-
-let bookingHtml="";
-const visibleBookings=(dateBlocks||[]).slice().sort((a,b)=>minutes(a.start_time)-minutes(b.start_time));
-
-if(visibleBookings.length){
-bookingHtml=visibleBookings.map(b=>'<div class="booking-slot">'+safe(String(b.start_time).slice(0,5).replace(":","."))+' s/d '+safe(String(b.end_time).slice(0,5).replace(":","."))+'</div>').join("");
-}else{
-bookingHtml='<div class="empty">Belum ada yang booking</div>';
-}
-
-let gaps=[],cursor=450;
-
-occupied.forEach(o=>{
-if(o.start>cursor)gaps.push([cursor,o.start]);
-cursor=Math.max(cursor,o.end);
-});
-
-if(cursor<1050)gaps.push([cursor,1050]);
-
-let freeHtml=gaps.length
-?gaps.map(g=>'<div class="free-slot">'+hhmm(g[0])+' s/d '+hhmm(g[1])+'</div>').join("")
-:'<div class="empty">Tidak ada jam kosong</div>';
-
-return `<article class="unit-card">
-<div class="unit-name">${safe(name)}</div>${status}
-<div class="card-label">JAM YANG SUDAH DI BOOKING</div>
-<div class="card-content">${bookingHtml}</div>
-<div class="card-label">JAM KOSONG YANG BISA KAMU BOOKING</div>
-<div class="card-content">${freeHtml}</div>
-</article>`;
-}
-
-async function loadUnits(){
-const {data,error}=await db.from("ps_units").select("*").order("id");
-
-if(error){
-$("scheduleLoading").textContent="Gagal memuat unit: "+error.message;
-return;
-}
-
-units=data||[];
-
-const select=$("bookingUnit");
-select.innerHTML='<option value="">Pilih unit PS</option>';
-
-units.forEach(u=>{
-const o=document.createElement("option");
-o.value=u.id;
-o.textContent=unitTitle(u);
-select.appendChild(o);
-});
-
-await refreshSchedule();
-}
-
-async function refreshSchedule(){
-if(!selectedDate)return;
-
-const requestId=++scheduleRequestId;
-const requestedDate=selectedDate;
-
-$("selectedDateText").textContent=formatDate(requestedDate);
-
-const firstLoad=lastScheduleRenderKey===null;
-
-if(firstLoad){
-$("scheduleLoading").classList.remove("hidden");
-$("scheduleLoading").textContent="Memuat jadwal "+formatDate(requestedDate)+"...";
-}
-
-const [b,s]=await Promise.all([
-db.from("ps_schedule_blocks").select("*").eq("booking_date",requestedDate).eq("status","booked").order("start_time"),
-db.from("ps_sessions").select("*").eq("status","berjalan")
-]);
-
-if(requestId!==scheduleRequestId||requestedDate!==selectedDate)return;
-
-if(b.error||s.error){
-if(firstLoad){
-$("scheduleLoading").textContent="Gagal memuat jadwal: "+(b.error?.message||s.error?.message);
-}
-return;
-}
-
-const nextBlocks=b.data||[];
-const nextSessions=s.data||[];
-
-const renderKey=requestedDate+"|"+JSON.stringify(units)+"|"+JSON.stringify(nextBlocks)+"|"+JSON.stringify(nextSessions);
-
-blocks=nextBlocks;
-sessions=nextSessions;
-
-const ps3=units.filter(u=>String(u.console_type).toUpperCase()==="PS3");
-const ps4=units.filter(u=>String(u.console_type).toUpperCase()==="PS4");
-
-if(renderKey!==lastScheduleRenderKey){
-$("ps3Grid").innerHTML=ps3.map(u=>makeCard(u,blocks.filter(x=>Number(x.unit_id)===Number(u.id)),sessions.find(x=>Number(x.unit_id)===Number(u.id)),requestedDate)).join("");
-$("ps4Grid").innerHTML=ps4.map(u=>makeCard(u,blocks.filter(x=>Number(x.unit_id)===Number(u.id)),sessions.find(x=>Number(x.unit_id)===Number(u.id)),requestedDate)).join("");
-lastScheduleRenderKey=renderKey;
-}
-
-$("ps3Section").classList.toggle("hidden",ps3.length===0);
-$("ps4Section").classList.toggle("hidden",ps4.length===0);
-
-if(!ps3.length&&!ps4.length){
-$("scheduleLoading").textContent="Belum ada unit PS3 atau PS4 yang terdaftar.";
-return;
-}
-
-$("scheduleLoading").classList.add("hidden");
-}
-
-function validateTime(start,end){
-if(!valid24HourTime(start)||!valid24HourTime(end))return "Format jam harus 24 jam HH:MM, contoh 09:30 atau 17:15.";
-const a=minutes(start),b=minutes(end);
-if(b<=a)return "Jam selesai harus setelah jam mulai.";
-if(a<450||b>1050)return "Booking online hanya tersedia pukul 07.30 sampai 17.30.";
-return "";
-}
-
-async function sendBooking(){
-const name=$("customerName").value.trim();
-const date=selectedDate;
-const unitId=$("bookingUnit").value;
-const start=$("startTime").value.trim();
-const end=$("endTime").value.trim();
-
-if(!name){alert("Isi nama yang mau main terlebih dahulu.");return}
-if(!date||!unitId||!start||!end){alert("Lengkapi hari, unit, nama, dan jam bermain.");return}
-if(date<jakartaToday()){alert("Tanggal bermain tidak boleh lewat.");return}
-
-if(date===jakartaToday()){
-const p=jakartaParts(),now=Number(p.hour)*60+Number(p.minute);
-if(minutes(start)<=now){
-alert("Jam mulai harus setelah waktu sekarang.");
-return;
-}
-}
-
-const invalid=validateTime(start,end);
-if(invalid){alert(invalid);return}
-
-const unit=units.find(u=>String(u.id)===String(unitId));
-if(!unit){alert("Unit tidak ditemukan. Muat ulang halaman.");return}
-
-const [b,s]=await Promise.all([
-db.from("ps_schedule_blocks").select("start_time,end_time,status").eq("booking_date",date).eq("unit_id",unitId).eq("status","booked"),
-db.from("ps_sessions").select("started_at").eq("unit_id",unitId).eq("status","berjalan")
-]);
-
-if(b.error||s.error){
-alert("Tidak bisa memeriksa jadwal: "+(b.error?.message||s.error?.message));
-return;
-}
-
-const a=minutes(start),z=minutes(end);
-const overlap=(b.data||[]).some(x=>a<minutes(x.end_time)&&z>minutes(x.start_time));
-
-if(overlap){
-alert("Maaf, jam tersebut sudah dibooking. Silakan pilih jam lain.");
-await refreshSchedule();
-return;
-}
-
-if(date===jakartaToday()&&(s.data||[]).length){
-const busyStart=getSessionStartMinutes(s.data[0]);
-if(a<1050&&z>busyStart){
-alert("Unit sedang dimainkan dan waktu tersebut bentrok dengan sesi berjalan.");
-return;
-}
-}
-
-const msg="Halo Taurus Gaming, saya ingin mengajukan booking PS.%0A%0A"+
-"Nama: "+encodeURIComponent(name)+"%0A"+
-"Unit: "+encodeURIComponent(unitTitle(unit))+"%0A"+
-"Tanggal: "+encodeURIComponent(formatDate(date))+"%0A"+
-"Jam mulai: "+encodeURIComponent(start)+"%0A"+
-"Jam selesai: "+encodeURIComponent(end)+"%0A%0A"+
-"Mohon konfirmasi ketersediaan dan informasi DP. Terima kasih.";
-
-window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank");
-}
-
-selectedDate=dateOffset(0);
-$("selectedDateText").textContent=formatDate(selectedDate);
-
-attach24HourInput("startTime");
-attach24HourInput("endTime");
-
-loadUnits();
-setInterval(refreshSchedule,15000);
+function durationText(min){const h=Math.floor(min/60),m=min%60;if(h&&m)return `${h} jam ${m} menit`;if(h)return `${h} jam`;return `${m} menit`}
+async function loadUnits(){const {data,error}=await db.from("ps_units").select("*").order("id");if(error){$("scheduleLoading").textContent="Gagal memuat unit: "+error.message;return}units=data||[];await refreshSchedule()}
+async function loadPrices(){const {data,error}=await db.from("ps_prices").select("*");if(!error&&data)prices=data;renderPriceTables()}
+async function refreshSchedule(){if(!selectedDate)return;$("selectedDateText").textContent=formatDate(selectedDate);$("scheduleLoading").classList.remove("hidden");$("scheduleLoading").textContent="Memuat jadwal...";const [b,s,u]=await Promise.all([db.from("ps_schedule_blocks").select("*").eq("booking_date",selectedDate).eq("status","booked").order("start_time"),db.from("ps_sessions").select("*").eq("status","berjalan"),db.from("ps_units").select("*").order("id")]);if(b.error||s.error||u.error){$("scheduleLoading").textContent="Gagal memuat jadwal: "+(b.error?.message||s.error?.message||u.error?.message);return}blocks=b.data||[];sessions=s.data||[];units=u.data||[];const ps3=units.filter(x=>String(x.console_type).toUpperCase()==="PS3"),ps4=units.filter(x=>String(x.console_type).toUpperCase()==="PS4");$("ps3Grid").innerHTML=ps3.map(x=>makeCard(x,blocks.filter(b=>Number(b.unit_id)===Number(x.id)),sessions.find(s=>Number(s.unit_id)===Number(x.id)),selectedDate)).join("");$("ps4Grid").innerHTML=ps4.map(x=>makeCard(x,blocks.filter(b=>Number(b.unit_id)===Number(x.id)),sessions.find(s=>Number(s.unit_id)===Number(x.id)),selectedDate)).join("");$("ps3Section").classList.toggle("hidden",!ps3.length);$("ps4Section").classList.toggle("hidden",!ps4.length);$("scheduleLoading").classList.add("hidden")}
+function updateDurationOptions(){const type=document.querySelector('input[name="onsiteType"]:checked')?.value||"PS3",sel=$("onsiteDuration"),old=sel.value;const opts=type==="PS3"?[[60,"1 jam"],[180,"3 jam"],[240,"4 jam"],[300,"5 jam"],[360,"6 jam"],[420,"7 jam"],[480,"8 jam"]]:[[60,"1 jam"],[120,"2 jam"],[180,"3 jam"],[240,"4 jam"],[300,"5 jam"],[360,"6 jam"],[420,"7 jam"],[480,"8 jam"]];sel.innerHTML='<option value="">Pilih durasi (berapa jam)</option>'+opts.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");if(old&&opts.some(x=>String(x[0])===old))sel.value=old;updateEstimate()}
+function fillStartOptions(){const sel=$("onsiteStart");let opts='<option value="">Pilih jam mulai</option>';for(let m=450;m<1050;m+=15)opts+=`<option value="${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}">${hhmm(m)}</option>`;sel.innerHTML=opts}
+function updateEstimate(){const type=document.querySelector('input[name="onsiteType"]:checked')?.value||"PS3",d=Number($("onsiteDuration").value||0);$("onsiteDurationText").textContent=d?durationText(d):"Pilih durasi";$("onsitePriceText").textContent=d?money(getPrice(type,d)):"-"}
+function checkOnsiteAvailability(type,start,duration){const a=minutes(start),z=a+duration;if(a<450||z>1050)return {ok:false,message:"Jam main harus berada dalam jadwal 07.30–17.30."};const candidates=units.filter(u=>String(u.console_type).toUpperCase()===type&&u.status!=="perbaikan"&&u.status!=="digunakan");for(const u of candidates){const session=selectedDate===jakartaToday()?sessions.find(s=>Number(s.unit_id)===Number(u.id)):null;if(session)continue;const busy=blocks.filter(b=>Number(b.unit_id)===Number(u.id)).some(b=>a<minutes(b.end_time)&&z>minutes(b.start_time));if(!busy)return {ok:true,unit:u}}return {ok:false,message:"Maaf, belum ada unit "+type+" yang tersedia pada jam dan durasi tersebut. Silakan pilih waktu lain atau hubungi admin."}}
+async function submitOnsite(){const name=$("onsiteName").value.trim(),type=document.querySelector('input[name="onsiteType"]:checked')?.value,start=$("onsiteStart").value,duration=Number($("onsiteDuration").value);if(!name||!type||!start||!duration){alert("Lengkapi nama, jenis PS, jam mulai, dan durasi main.");return}if(!valid24HourTime(start)){alert("Format jam harus 24 jam HH:MM.");return}const now=jakartaParts(),today=jakartaToday();if(minutes(start)<=Number(now.hour)*60+Number(now.minute)&&selectedDate===today){alert("Jam mulai harus setelah waktu sekarang.");return}const avail=checkOnsiteAvailability(type,start,duration);if(!avail.ok){alert(avail.message);return}const end=hhmm(minutes(start)+duration),price=getPrice(type,duration);const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking main PS di tempat.%0A%0ANama Pelanggan: ${encodeURIComponent(name)}%0AJenis PS: ${type}%0ATanggal: ${encodeURIComponent(formatDate(selectedDate))}%0AJam Mulai: ${encodeURIComponent(start.replace(":","."))}%0AJam Selesai: ${encodeURIComponent(end)}%0ADurasi: ${encodeURIComponent(durationText(duration))}%0AUnit yang tersedia: ${encodeURIComponent(unitTitle(avail.unit))}%0AEstimasi Harga: ${encodeURIComponent(money(price))}%0A%0AMohon konfirmasi booking dan informasi DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
+function submitRental(){const name=$("rentalName").value.trim(),address=$("rentalAddress").value.trim(),pickup=$("pickupTime").value,back=$("returnTime").value;if(!name||!address||!pickup||!back){alert("Lengkapi nama penyewa, alamat, jam pengambilan, dan jam kembali.");return}if(!valid24HourTime(pickup)||!valid24HourTime(back)){alert("Gunakan format waktu 24 jam.");return}const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking sewa/rental PS.%0A%0ANama Penyewa: ${encodeURIComponent(name)}%0AAlamat Lengkap: ${encodeURIComponent(address)}%0AJam Pengambilan PS: ${encodeURIComponent(pickup)}%0AJam Kembali ke Taurus Gaming: ${encodeURIComponent(back)}%0A%0AMohon konfirmasi ketersediaan unit, biaya sewa, dan DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
+function setupRealtime(){try{realtimeChannel=db.channel("taurus-customer-live").on("postgres_changes",{event:"*",schema:"public",table:"ps_units"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_schedule_blocks"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_sessions"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_prices"},async()=>{await loadPrices()}).subscribe()}catch(e){console.warn("Realtime tidak aktif; polling tetap berjalan",e)}}
+selectedDate=dateOffset(0);$("selectedDateText").textContent=formatDate(selectedDate);fillStartOptions();updateDurationOptions();
+["pickupTime","returnTime"].forEach(id=>{const el=$(id);el.addEventListener("input",()=>{let d=el.value.replace(/\D/g,"").slice(0,4);if(d.length>2)d=d.slice(0,2)+":"+d.slice(2);el.value=d});el.addEventListener("blur",()=>{if(el.value&&!valid24HourTime(el.value))alert("Gunakan format 24 jam HH:MM, contoh 09:30.")})});
+(async()=>{await Promise.all([loadUnits(),loadPrices()]);setupRealtime();setInterval(refreshSchedule,15000);setInterval(loadPrices,60000)})();
 </script>
 </body>
 </html>
