@@ -62,11 +62,10 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 <section id="onsitePage" class="page">
   <div class="back-row"><button class="back-btn" onclick="showPage('choicePage')">‹ Kembali</button></div>
   <div class="page-heading"><h2>🎮 Booking Main PS di Tempat</h2><p>Isi data booking sesuai rencana bermain kamu.</p></div>
-  <section class="panel"><h3 class="panel-title">Daftar Harga Main di Tempat</h3><div id="onsitePriceGrid" class="price-grid"></div></section>
   <section class="panel">
     <div class="field"><label for="onsiteName">Nama Pelanggan <b style="color:#c00">*</b></label><input id="onsiteName" maxlength="80" placeholder="Masukkan nama kamu" autocomplete="name"></div>
     <div class="field"><label>Jenis PS <b style="color:#c00">*</b></label><div class="radio-row"><label class="radio-option"><input type="radio" name="onsiteType" value="PS3" checked onchange="updateDurationOptions()"> PS3</label><label class="radio-option"><input type="radio" name="onsiteType" value="PS4" onchange="updateDurationOptions()"> PS4</label></div></div>
-    <div class="form-grid"><div class="field"><label for="onsiteStart">Jam Mulai Main <b style="color:#c00">*</b></label><select id="onsiteStart"></select></div><div class="field"><label for="onsiteDuration">Durasi Main <b style="color:#c00">*</b></label><select id="onsiteDuration" onchange="updateEstimate()"></select></div></div>
+    <div class="form-grid"><div class="field"><label for="onsiteStart">Jam Mulai Main <b style="color:#c00">*</b></label><input id="onsiteStart" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"></div><div class="field"><label for="onsiteDuration">Durasi Main <b style="color:#c00">*</b></label><select id="onsiteDuration" onchange="updateEstimate()"></select></div></div>
     <div class="estimate"><div>Durasi Main<strong id="onsiteDurationText">Pilih durasi</strong></div><div>Estimasi Harga<strong id="onsitePriceText">-</strong></div></div>
     <button class="cta" type="button" onclick="submitOnsite()"><span>Klik Selesai dan Ajukan</span><span>Booking Sekarang</span></button>
     <p class="button-note">Klik tombol di atas jika sudah yakin dengan jam main yang ingin kamu mainkan.</p>
@@ -114,7 +113,7 @@ const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
 const WHATSAPP_NUMBER="6283113359440";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let units=[],blocks=[],sessions=[],prices=[],selectedOffset=0,selectedDate="",realtimeChannel=null;
+let units=[],blocks=[],sessions=[],prices=[],selectedOffset=0,selectedDate="",realtimeChannel=null,scheduleLoaded=false,scheduleRequestId=0;
 const DEFAULT_PRICES={PS3:{60:5000,180:14000,240:18000,extra:4500},PS4:{60:8000,120:15000,180:22000,240:30000,extra:7500}};
 function jakartaParts(date=new Date()){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);const out={};parts.forEach(p=>out[p.type]=p.value);return out;
@@ -130,9 +129,29 @@ function money(n){return "Rp"+Math.round(Number(n)||0).toLocaleString("id-ID")}
 function unitTitle(u){const raw=String(u.unit_name||"").trim();const m=raw.match(/^(PS[34])[- _]?(\d+)$/i);return m?m[1].toUpperCase()+" Nomor "+m[2]:raw}
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"});if(id==="onsitePage"){updateDurationOptions();updateEstimate()}}
 function chooseDay(offset){selectedOffset=offset;selectedDate=dateOffset(offset);$("todayBtn").classList.toggle("active",offset===0);$("tomorrowBtn").classList.toggle("active",offset===1);$("selectedDateText").textContent=formatDate(selectedDate);refreshSchedule()}
-function priceConfig(type){const p={...DEFAULT_PRICES[type]};prices.filter(x=>String(x.console_type).toUpperCase()===type).forEach(x=>{const d=Number(x.duration_minutes),v=Number(x.price);if(type==="PS3"&&d===240&&v===17000)return;if(type==="PS4"&&d===240&&v===29000)return;p[d]=v});let extra=DEFAULT_PRICES[type].extra;if(type==="PS3"&&p[300]!==undefined&&p[240]!==undefined)extra=p[300]-p[240];if(type==="PS4"&&p[240]!==undefined)extra=p[240]/4;return {...p,extra}}
-function getPrice(type,duration){const p=priceConfig(type);if(type==="PS3"){if(duration===60)return p[60];if(duration===180)return p[180];if(duration===240)return p[240];if(duration>240)return p[240]+((duration-240)/60)*p.extra;return (duration/60)*p[60]}if(duration===60)return p[60];if(duration===120)return p[120]??DEFAULT_PRICES.PS4[120];if(duration===180)return p[180];if(duration>=240)return (duration/60)*p.extra;return duration/60*p[60]}
-function renderPriceTables(){const html=type=>{const rows=type==="PS3"?[["1 Jam",money(getPrice(type,60))],["3 Jam",money(getPrice(type,180))],["4 Jam",money(getPrice(type,240))],["Di atas 4 Jam",money(priceConfig("PS3").extra)+" / Jam"]]:[["1 Jam",money(getPrice(type,60))],["2 Jam",money(getPrice(type,120))],["3 Jam",money(getPrice(type,180))],["4 Jam / Lebih",money(priceConfig("PS4").extra)+" / Jam"]];return `<div class="price-card"><div class="price-head">🎮 ${type}</div>${rows.map(r=>`<div class="price-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("")}</div>`};const h=html("PS3")+html("PS4");$("homePriceGrid").innerHTML=h;$("onsitePriceGrid").innerHTML=h}
+function priceConfig(type){
+ const p={...DEFAULT_PRICES[type]};
+ prices.filter(x=>String(x.console_type).toUpperCase()===type).forEach(x=>{const d=Number(x.duration_minutes),v=Number(x.price);if(!Number.isFinite(v))return;
+  if(type==="PS3"&&d===300){p.extra=v;return;}
+  if(type==="PS3"&&d===240&&v===17000)return;
+  if(type==="PS4"&&d===240){if(v>0&&v<20000)p.extra=v;return;}
+  if(d===60||d===120||d===180||d===240)p[d]=v;
+ });
+ return p;
+}
+function getPrice(type,duration){
+ const p=priceConfig(type),mins=Number(duration);
+ if(!Number.isFinite(mins)||mins<0)return 0;
+ if(type==="PS3"){
+  if(mins>=240)return p[240]+((mins-240)/60)*p.extra;
+  if(mins>=180)return p[180]+((mins-180)/60)*p[60];
+  return (mins/60)*p[60];
+ }
+ if(mins>=180)return p[180]+((mins-180)/60)*p.extra;
+ if(mins>=120)return p[120]+((mins-120)/60)*p.extra;
+ return (mins/60)*p[60];
+}
+function renderPriceTables(){const html=type=>{const rows=type==="PS3"?[["1 Jam",money(getPrice(type,60))],["3 Jam",money(getPrice(type,180))],["4 Jam",money(getPrice(type,240))],["Di atas 4 Jam",money(priceConfig("PS3").extra)+" / Jam"]]:[["1 Jam",money(getPrice(type,60))],["2 Jam",money(getPrice(type,120))],["3 Jam",money(getPrice(type,180))],["4 Jam / Lebih",money(priceConfig("PS4").extra)+" / Jam"]];return `<div class="price-card"><div class="price-head">🎮 ${type}</div>${rows.map(r=>`<div class="price-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("")}</div>`};$("homePriceGrid").innerHTML=html("PS3")+html("PS4")}
 function getSessionStartMinutes(s){const p=jakartaParts(new Date(s.started_at));return Number(p.hour)*60+Number(p.minute)}
 function makeCard(unit,dateBlocks,activeSession,date){
  const closing=1050,nowParts=jakartaParts(),isToday=date===jakartaToday();
@@ -157,16 +176,48 @@ function makeCard(unit,dateBlocks,activeSession,date){
 function durationText(min){const h=Math.floor(min/60),m=min%60;if(h&&m)return `${h} jam ${m} menit`;if(h)return `${h} jam`;return `${m} menit`}
 async function loadUnits(){const {data,error}=await db.from("ps_units").select("*").order("id");if(error){$("scheduleLoading").textContent="Gagal memuat unit: "+error.message;return}units=data||[];await refreshSchedule()}
 async function loadPrices(){const {data,error}=await db.from("ps_prices").select("*");if(!error&&data)prices=data;renderPriceTables()}
-async function refreshSchedule(){if(!selectedDate)return;$("selectedDateText").textContent=formatDate(selectedDate);$("scheduleLoading").classList.remove("hidden");$("scheduleLoading").textContent="Memuat jadwal...";const [b,s,u]=await Promise.all([db.from("ps_schedule_blocks").select("*").eq("booking_date",selectedDate).eq("status","booked").order("start_time"),db.from("ps_sessions").select("*").eq("status","berjalan"),db.from("ps_units").select("*").order("id")]);if(b.error||s.error||u.error){$("scheduleLoading").textContent="Gagal memuat jadwal: "+(b.error?.message||s.error?.message||u.error?.message);return}blocks=b.data||[];sessions=s.data||[];units=u.data||[];const ps3=units.filter(x=>String(x.console_type).toUpperCase()==="PS3"),ps4=units.filter(x=>String(x.console_type).toUpperCase()==="PS4");$("ps3Grid").innerHTML=ps3.map(x=>makeCard(x,blocks.filter(b=>Number(b.unit_id)===Number(x.id)),sessions.find(s=>Number(s.unit_id)===Number(x.id)),selectedDate)).join("");$("ps4Grid").innerHTML=ps4.map(x=>makeCard(x,blocks.filter(b=>Number(b.unit_id)===Number(x.id)),sessions.find(s=>Number(s.unit_id)===Number(x.id)),selectedDate)).join("");$("ps3Section").classList.toggle("hidden",!ps3.length);$("ps4Section").classList.toggle("hidden",!ps4.length);$("scheduleLoading").classList.add("hidden")}
-function updateDurationOptions(){const type=document.querySelector('input[name="onsiteType"]:checked')?.value||"PS3",sel=$("onsiteDuration"),old=sel.value;const opts=type==="PS3"?[[60,"1 jam"],[180,"3 jam"],[240,"4 jam"],[300,"5 jam"],[360,"6 jam"],[420,"7 jam"],[480,"8 jam"]]:[[60,"1 jam"],[120,"2 jam"],[180,"3 jam"],[240,"4 jam"],[300,"5 jam"],[360,"6 jam"],[420,"7 jam"],[480,"8 jam"]];sel.innerHTML='<option value="">Pilih durasi (berapa jam)</option>'+opts.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");if(old&&opts.some(x=>String(x[0])===old))sel.value=old;updateEstimate()}
-function fillStartOptions(){const sel=$("onsiteStart");let opts='<option value="">Pilih jam mulai</option>';for(let m=450;m<1050;m+=15)opts+=`<option value="${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}">${hhmm(m)}</option>`;sel.innerHTML=opts}
+async function refreshSchedule(){
+ if(!selectedDate)return;
+ const requestId=++scheduleRequestId;
+ const dateBeingLoaded=selectedDate;
+ $("selectedDateText").textContent=formatDate(dateBeingLoaded);
+ // Tampilkan indikator hanya saat pemuatan pertama; pembaruan rutin tidak mengosongkan layar.
+ if(!scheduleLoaded){$("scheduleLoading").classList.remove("hidden");$("scheduleLoading").textContent="Memuat jadwal...";}
+ try{
+  const [b,s,u]=await Promise.all([
+   db.from("ps_schedule_blocks").select("*").eq("booking_date",dateBeingLoaded).eq("status","booked").order("start_time"),
+   db.from("ps_sessions").select("*").eq("status","berjalan"),
+   db.from("ps_units").select("*").order("id")
+  ]);
+  // Abaikan respons lama jika pengguna sudah memilih tanggal lain.
+  if(requestId!==scheduleRequestId||dateBeingLoaded!==selectedDate)return;
+  if(b.error||s.error||u.error){
+   const message="Gagal memperbarui jadwal: "+(b.error?.message||s.error?.message||u.error?.message);
+   if(!scheduleLoaded){$("scheduleLoading").textContent=message;}else{console.warn(message);}
+   return;
+  }
+  blocks=b.data||[];sessions=s.data||[];units=u.data||[];
+  const ps3=units.filter(x=>String(x.console_type).toUpperCase()==="PS3");
+  const ps4=units.filter(x=>String(x.console_type).toUpperCase()==="PS4");
+  $("ps3Grid").innerHTML=ps3.map(x=>makeCard(x,blocks.filter(b=>Number(b.unit_id)===Number(x.id)),sessions.find(s=>Number(s.unit_id)===Number(x.id)),dateBeingLoaded)).join("");
+  $("ps4Grid").innerHTML=ps4.map(x=>makeCard(x,blocks.filter(b=>Number(b.unit_id)===Number(x.id)),sessions.find(s=>Number(s.unit_id)===Number(x.id)),dateBeingLoaded)).join("");
+  $("ps3Section").classList.toggle("hidden",!ps3.length);
+  $("ps4Section").classList.toggle("hidden",!ps4.length);
+  scheduleLoaded=true;
+  $("scheduleLoading").classList.add("hidden");
+ }catch(error){
+  if(!scheduleLoaded){$("scheduleLoading").textContent="Gagal memuat jadwal. Periksa koneksi internet.";}
+  else{console.warn("Pembaruan jadwal gagal; tampilan lama tetap dipertahankan.",error);}
+ }
+}
+function updateDurationOptions(){const sel=$("onsiteDuration"),old=sel.value,opts=[];for(let m=30;m<=480;m+=30){const h=Math.floor(m/60),r=m%60,label=h?(r?`${h} jam 30 menit`:`${h} jam`):"30 menit";opts.push([m,label]);}sel.innerHTML='<option value="">Pilih durasi (berapa jam)</option>'+opts.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");if(old&&opts.some(x=>String(x[0])===old))sel.value=old;updateEstimate()}
 function updateEstimate(){const type=document.querySelector('input[name="onsiteType"]:checked')?.value||"PS3",d=Number($("onsiteDuration").value||0);$("onsiteDurationText").textContent=d?durationText(d):"Pilih durasi";$("onsitePriceText").textContent=d?money(getPrice(type,d)):"-"}
 function checkOnsiteAvailability(type,start,duration){const a=minutes(start),z=a+duration;if(a<450||z>1050)return {ok:false,message:"Jam main harus berada dalam jadwal 07.30–17.30."};const candidates=units.filter(u=>String(u.console_type).toUpperCase()===type&&u.status!=="perbaikan"&&u.status!=="digunakan");for(const u of candidates){const session=selectedDate===jakartaToday()?sessions.find(s=>Number(s.unit_id)===Number(u.id)):null;if(session)continue;const busy=blocks.filter(b=>Number(b.unit_id)===Number(u.id)).some(b=>a<minutes(b.end_time)&&z>minutes(b.start_time));if(!busy)return {ok:true,unit:u}}return {ok:false,message:"Maaf, belum ada unit "+type+" yang tersedia pada jam dan durasi tersebut. Silakan pilih waktu lain atau hubungi admin."}}
 async function submitOnsite(){const name=$("onsiteName").value.trim(),type=document.querySelector('input[name="onsiteType"]:checked')?.value,start=$("onsiteStart").value,duration=Number($("onsiteDuration").value);if(!name||!type||!start||!duration){alert("Lengkapi nama, jenis PS, jam mulai, dan durasi main.");return}if(!valid24HourTime(start)){alert("Format jam harus 24 jam HH:MM.");return}const now=jakartaParts(),today=jakartaToday();if(minutes(start)<=Number(now.hour)*60+Number(now.minute)&&selectedDate===today){alert("Jam mulai harus setelah waktu sekarang.");return}const avail=checkOnsiteAvailability(type,start,duration);if(!avail.ok){alert(avail.message);return}const end=hhmm(minutes(start)+duration),price=getPrice(type,duration);const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking main PS di tempat.%0A%0ANama Pelanggan: ${encodeURIComponent(name)}%0AJenis PS: ${type}%0ATanggal: ${encodeURIComponent(formatDate(selectedDate))}%0AJam Mulai: ${encodeURIComponent(start.replace(":","."))}%0AJam Selesai: ${encodeURIComponent(end)}%0ADurasi: ${encodeURIComponent(durationText(duration))}%0AUnit yang tersedia: ${encodeURIComponent(unitTitle(avail.unit))}%0AEstimasi Harga: ${encodeURIComponent(money(price))}%0A%0AMohon konfirmasi booking dan informasi DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
 function submitRental(){const name=$("rentalName").value.trim(),address=$("rentalAddress").value.trim(),pickup=$("pickupTime").value,back=$("returnTime").value;if(!name||!address||!pickup||!back){alert("Lengkapi nama penyewa, alamat, jam pengambilan, dan jam kembali.");return}if(!valid24HourTime(pickup)||!valid24HourTime(back)){alert("Gunakan format waktu 24 jam.");return}const msg=`Halo Admin Taurus Gaming, saya ingin mengajukan booking sewa/rental PS.%0A%0ANama Penyewa: ${encodeURIComponent(name)}%0AAlamat Lengkap: ${encodeURIComponent(address)}%0AJam Pengambilan PS: ${encodeURIComponent(pickup)}%0AJam Kembali ke Taurus Gaming: ${encodeURIComponent(back)}%0A%0AMohon konfirmasi ketersediaan unit, biaya sewa, dan DP. Terima kasih.`;window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg,"_blank")}
 function setupRealtime(){try{realtimeChannel=db.channel("taurus-customer-live").on("postgres_changes",{event:"*",schema:"public",table:"ps_units"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_schedule_blocks"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_sessions"},()=>refreshSchedule()).on("postgres_changes",{event:"*",schema:"public",table:"ps_prices"},async()=>{await loadPrices()}).subscribe()}catch(e){console.warn("Realtime tidak aktif; polling tetap berjalan",e)}}
-selectedDate=dateOffset(0);$("selectedDateText").textContent=formatDate(selectedDate);fillStartOptions();updateDurationOptions();
-["pickupTime","returnTime"].forEach(id=>{const el=$(id);el.addEventListener("input",()=>{let d=el.value.replace(/\D/g,"").slice(0,4);if(d.length>2)d=d.slice(0,2)+":"+d.slice(2);el.value=d});el.addEventListener("blur",()=>{if(el.value&&!valid24HourTime(el.value))alert("Gunakan format 24 jam HH:MM, contoh 09:30.")})});
+selectedDate=dateOffset(0);$("selectedDateText").textContent=formatDate(selectedDate);updateDurationOptions();
+["pickupTime","returnTime","onsiteStart"].forEach(id=>{const el=$(id);el.addEventListener("input",()=>{let d=el.value.replace(/\D/g,"").slice(0,4);if(d.length>2)d=d.slice(0,2)+":"+d.slice(2);el.value=d});el.addEventListener("blur",()=>{if(el.value&&!valid24HourTime(el.value))alert("Gunakan format 24 jam HH:MM, contoh 09:30.")})});
 (async()=>{await Promise.all([loadUnits(),loadPrices()]);setupRealtime();setInterval(refreshSchedule,15000);setInterval(loadPrices,60000)})();
 </script>
 </body>
