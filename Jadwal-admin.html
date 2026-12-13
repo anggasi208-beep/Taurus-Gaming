@@ -38,6 +38,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
   </section>
   <div id="ps3Section" class="hidden"><h3 class="section-title">JADWAL PS3</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon">🎮</span>PS3</div><div id="ps3Grid" class="unit-grid"></div></div></section></div>
   <div id="ps4Section" class="hidden"><h3 class="section-title">JADWAL PS4</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon">🎮</span>PS4</div><div id="ps4Grid" class="unit-grid"></div></div></section></div>
+  <section class="panel" id="homePrices"><h3 class="panel-title">DAFTAR HARGA MAIN PS DI TAURUS GAMING</h3><div id="homePriceGrid" class="price-grid"></div></section>
   <button class="cta" onclick="showPage('choicePage')"><span>Klik Disini untuk</span><span>Lanjut Booking Online　›</span></button>
   <nav class="nav-grid">
     <a class="nav-tile" href="#rules" onclick="showPage('rulesPage');return false"><span class="ico">🎮</span>Aturan Bermain</a>
@@ -149,6 +150,16 @@ function getPrice(type,duration){
  if(mins>=120)return p[120]+((mins-120)/60)*p.extra;
  return (mins/60)*p[60];
 }
+function renderPriceTables(){
+ const html=type=>{
+  const rows=type==="PS3"
+   ?[["1 Jam",money(getPrice(type,60))],["3 Jam",money(getPrice(type,180))],["4 Jam",money(getPrice(type,240))],["Di atas 4 Jam",money(priceConfig("PS3").extra)+" / Jam"]]
+   :[["1 Jam",money(getPrice(type,60))],["2 Jam",money(getPrice(type,120))],["3 Jam",money(getPrice(type,180))],["4 Jam / Lebih",money(priceConfig("PS4").extra)+" / Jam"]];
+  return `<div class="price-card"><div class="price-head">🎮 ${type}</div>${rows.map(r=>`<div class="price-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("")}</div>`;
+ };
+ const target=$("homePriceGrid");
+ if(target)target.innerHTML=html("PS3")+html("PS4");
+}
 function getSessionStartMinutes(s){const p=jakartaParts(new Date(s.started_at));return Number(p.hour)*60+Number(p.minute)}
 function makeCard(unit,dateBlocks,activeSession,date){
  const closing=1050,nowParts=jakartaParts(),isToday=date===jakartaToday();
@@ -172,7 +183,7 @@ function makeCard(unit,dateBlocks,activeSession,date){
 }
 function durationText(min){const h=Math.floor(min/60),m=min%60;if(h&&m)return `${h} jam ${m} menit`;if(h)return `${h} jam`;return `${m} menit`}
 async function loadUnits(){const {data,error}=await db.from("ps_units").select("*").order("id");if(error){console.warn("Gagal memuat unit:",error.message);return}units=data||[];await refreshSchedule()}
-async function loadPrices(){const {data,error}=await db.from("ps_prices").select("*");if(!error&&data)prices=data;else if(error)console.warn("Gagal memuat harga:",error.message)}
+async function loadPrices(){const {data,error}=await db.from("ps_prices").select("*");if(!error&&data){prices=data;renderPriceTables()}else if(error)console.warn("Gagal memuat harga:",error.message)}
 async function refreshSchedule(){
  if(!selectedDate)return;
  const requestId=++scheduleRequestId;
