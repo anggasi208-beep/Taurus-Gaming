@@ -160,9 +160,15 @@ jobs:
           </vector>
           EOF
 
+          cat > app/src/main/res/values/colors.xml <<'EOF'
+          <resources>
+              <color name="splash_background">#19002B</color>
+          </resources>
+          EOF
+
           cat > app/src/main/res/drawable/splash_background.xml <<'EOF'
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item android:drawable="#19002B" />
+              <item android:drawable="@color/splash_background" />
               <item
                   android:drawable="@drawable/ic_launcher"
                   android:gravity="center"
