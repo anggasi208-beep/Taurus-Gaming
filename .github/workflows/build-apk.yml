@@ -73,8 +73,8 @@ jobs:
                   applicationId 'com.taurusgaming.admin'
                   minSdk 23
                   targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '1.1'
               }
 
               compileOptions {
@@ -86,18 +86,24 @@ jobs:
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
               <uses-permission android:name="android.permission.INTERNET"/>
+
               <application
                   android:label="TAURUS GAMING ADMIN"
                   android:theme="@style/AppTheme"
                   android:usesCleartextTraffic="false">
+
                   <activity
                       android:name=".MainActivity"
+                      android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
                       android:exported="true">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
@@ -119,43 +125,383 @@ jobs:
           package com.taurusgaming.admin;
 
           import android.app.Activity;
+          import android.app.DownloadManager;
+          import android.content.ActivityNotFoundException;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.graphics.Bitmap;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.os.Environment;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.webkit.CookieManager;
+          import android.webkit.DownloadListener;
+          import android.webkit.SslErrorHandler;
+          import android.webkit.URLUtil;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceError;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import android.webkit.WebChromeClient;
-          import android.webkit.CookieManager;
+          import android.net.http.SslError;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
 
           public class MainActivity extends Activity {
+
+              private static final String HOME_URL =
+                  "https://anggasi208-beep.github.io/Taurus-Gaming/";
+
+              private static final String HOME_HOST =
+                  "anggasi208-beep.github.io";
+
               private WebView webView;
+              private LinearLayout errorPanel;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
-                  getWindow().setStatusBarColor(0xFF1B263B);
-                  getWindow().setNavigationBarColor(0xFF101522);
+                  getWindow().setStatusBarColor(Color.rgb(27, 38, 59));
+                  getWindow().setNavigationBarColor(Color.rgb(16, 21, 34));
+
+                  FrameLayout root = new FrameLayout(this);
 
                   webView = new WebView(this);
-                  setContentView(webView);
 
-                  webView.getSettings().setJavaScriptEnabled(true);
-                  webView.getSettings().setDomStorageEnabled(true);
-                  webView.getSettings().setDatabaseEnabled(true);
+                  root.addView(webView, new FrameLayout.LayoutParams(
+                      FrameLayout.LayoutParams.MATCH_PARENT,
+                      FrameLayout.LayoutParams.MATCH_PARENT
+                  ));
 
-                  CookieManager.getInstance().setAcceptCookie(true);
-                  CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+                  errorPanel = createErrorPanel();
+                  errorPanel.setVisibility(View.GONE);
+
+                  root.addView(errorPanel, new FrameLayout.LayoutParams(
+                      FrameLayout.LayoutParams.MATCH_PARENT,
+                      FrameLayout.LayoutParams.MATCH_PARENT
+                  ));
+
+                  setContentView(root);
+
+                  WebSettings settings = webView.getSettings();
+
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setSupportZoom(false);
+                  settings.setBuiltInZoomControls(false);
+                  settings.setDisplayZoomControls(false);
+                  settings.setAllowFileAccess(false);
+                  settings.setAllowContentAccess(true);
+                  settings.setJavaScriptCanOpenWindowsAutomatically(false);
+                  settings.setSupportMultipleWindows(false);
+                  settings.setMixedContentMode(
+                      WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                  );
+
+                  CookieManager cookies = CookieManager.getInstance();
+                  cookies.setAcceptCookie(true);
+                  cookies.setAcceptThirdPartyCookies(webView, true);
 
                   webView.setWebChromeClient(new WebChromeClient());
-                  webView.setWebViewClient(new WebViewClient());
 
-                  webView.loadUrl(
-                      "https://anggasi208-beep.github.io/Taurus-Gaming/"
+                  webView.setWebViewClient(new WebViewClient() {
+
+                      @Override
+                      public boolean shouldOverrideUrlLoading(
+                          WebView view,
+                          WebResourceRequest request
+                      ) {
+                          return openOrKeepUrl(
+                              request.getUrl().toString()
+                          );
+                      }
+
+                      @Override
+                      public boolean shouldOverrideUrlLoading(
+                          WebView view,
+                          String url
+                      ) {
+                          return openOrKeepUrl(url);
+                      }
+
+                      @Override
+                      public void onPageStarted(
+                          WebView view,
+                          String url,
+                          Bitmap favicon
+                      ) {
+                          errorPanel.setVisibility(View.GONE);
+                      }
+
+                      @Override
+                      public void onReceivedError(
+                          WebView view,
+                          WebResourceRequest request,
+                          WebResourceError error
+                      ) {
+                          if (request.isForMainFrame()) {
+                              showLoadError();
+                          }
+                      }
+
+                      @Override
+                      public void onReceivedHttpError(
+                          WebView view,
+                          WebResourceRequest request,
+                          android.webkit.WebResourceResponse response
+                      ) {
+                          if (
+                              request.isForMainFrame() &&
+                              response.getStatusCode() >= 500
+                          ) {
+                              showLoadError();
+                          }
+                      }
+
+                      @Override
+                      public void onReceivedSslError(
+                          WebView view,
+                          SslErrorHandler handler,
+                          SslError error
+                      ) {
+                          handler.cancel();
+                          showLoadError();
+                      }
+                  });
+
+                  webView.setDownloadListener(
+                      new DownloadListener() {
+
+                          @Override
+                          public void onDownloadStart(
+                              String url,
+                              String userAgent,
+                              String contentDisposition,
+                              String mimeType,
+                              long contentLength
+                          ) {
+                              try {
+                                  DownloadManager.Request request =
+                                      new DownloadManager.Request(
+                                          Uri.parse(url)
+                                      );
+
+                                  String filename =
+                                      URLUtil.guessFileName(
+                                          url,
+                                          contentDisposition,
+                                          mimeType
+                                      );
+
+                                  request.setTitle(filename);
+                                  request.setDescription(
+                                      "Unduhan Taurus Gaming Admin"
+                                  );
+
+                                  request.setNotificationVisibility(
+                                      DownloadManager.Request
+                                      .VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                                  );
+
+                                  request.setDestinationInExternalPublicDir(
+                                      Environment.DIRECTORY_DOWNLOADS,
+                                      filename
+                                  );
+
+                                  String cookie =
+                                      CookieManager.getInstance()
+                                      .getCookie(url);
+
+                                  if (cookie != null) {
+                                      request.addRequestHeader(
+                                          "Cookie",
+                                          cookie
+                                      );
+                                  }
+
+                                  if (userAgent != null) {
+                                      request.addRequestHeader(
+                                          "User-Agent",
+                                          userAgent
+                                      );
+                                  }
+
+                                  if (mimeType != null) {
+                                      request.setMimeType(mimeType);
+                                  }
+
+                                  DownloadManager manager =
+                                      (DownloadManager)
+                                      getSystemService(
+                                          Context.DOWNLOAD_SERVICE
+                                      );
+
+                                  manager.enqueue(request);
+
+                                  Toast.makeText(
+                                      MainActivity.this,
+                                      "Unduhan dimulai",
+                                      Toast.LENGTH_SHORT
+                                  ).show();
+
+                              } catch (Exception e) {
+                                  Toast.makeText(
+                                      MainActivity.this,
+                                      "Tidak dapat mengunduh file",
+                                      Toast.LENGTH_LONG
+                                  ).show();
+                              }
+                          }
+                      }
                   );
+
+                  if (savedInstanceState != null) {
+                      webView.restoreState(savedInstanceState);
+                  }
+
+                  if (webView.getUrl() == null) {
+                      webView.loadUrl(HOME_URL);
+                  }
+              }
+
+              private boolean openOrKeepUrl(String url) {
+
+                  Uri uri = Uri.parse(url);
+                  String scheme = uri.getScheme();
+
+                  if (
+                      ("https".equalsIgnoreCase(scheme) ||
+                       "http".equalsIgnoreCase(scheme)) &&
+                      HOME_HOST.equalsIgnoreCase(uri.getHost())
+                  ) {
+                      return false;
+                  }
+
+                  try {
+                      Intent intent = new Intent(
+                          Intent.ACTION_VIEW,
+                          uri
+                      );
+
+                      startActivity(intent);
+
+                  } catch (ActivityNotFoundException e) {
+
+                      Toast.makeText(
+                          this,
+                          "Tidak ada aplikasi untuk membuka tautan ini",
+                          Toast.LENGTH_SHORT
+                      ).show();
+                  }
+
+                  return true;
+              }
+
+              private LinearLayout createErrorPanel() {
+
+                  LinearLayout panel = new LinearLayout(this);
+
+                  panel.setOrientation(LinearLayout.VERTICAL);
+                  panel.setGravity(Gravity.CENTER);
+                  panel.setPadding(32, 32, 32, 32);
+                  panel.setBackgroundColor(
+                      Color.rgb(16, 21, 34)
+                  );
+
+                  TextView title = new TextView(this);
+
+                  title.setText("Koneksi bermasalah");
+                  title.setTextColor(Color.WHITE);
+                  title.setTextSize(22);
+                  title.setGravity(Gravity.CENTER);
+
+                  panel.addView(title);
+
+                  TextView detail = new TextView(this);
+
+                  detail.setText(
+                      "Periksa koneksi internet, lalu coba muat ulang halaman admin."
+                  );
+
+                  detail.setTextColor(Color.LTGRAY);
+                  detail.setTextSize(15);
+                  detail.setGravity(Gravity.CENTER);
+
+                  LinearLayout.LayoutParams detailParams =
+                      new LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT,
+                          LinearLayout.LayoutParams.WRAP_CONTENT
+                      );
+
+                  detailParams.setMargins(0, 14, 0, 20);
+
+                  panel.addView(detail, detailParams);
+
+                  Button retry = new Button(this);
+
+                  retry.setText("COBA LAGI");
+
+                  retry.setOnClickListener(v -> {
+                      errorPanel.setVisibility(View.GONE);
+                      webView.loadUrl(HOME_URL);
+                  });
+
+                  panel.addView(retry);
+
+                  return panel;
+              }
+
+              private void showLoadError() {
+                  if (errorPanel != null) {
+                      errorPanel.setVisibility(View.VISIBLE);
+                  }
+              }
+
+              @Override
+              protected void onSaveInstanceState(Bundle outState) {
+
+                  if (webView != null) {
+                      webView.saveState(outState);
+                  }
+
+                  super.onSaveInstanceState(outState);
+              }
+
+              @Override
+              protected void onPause() {
+
+                  if (webView != null) {
+                      webView.onPause();
+                  }
+
+                  super.onPause();
+              }
+
+              @Override
+              protected void onResume() {
+
+                  super.onResume();
+
+                  if (webView != null) {
+                      webView.onResume();
+                  }
               }
 
               @Override
               public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) {
+
+                  if (
+                      webView != null &&
+                      webView.canGoBack()
+                  ) {
                       webView.goBack();
                   } else {
                       super.onBackPressed();
@@ -164,10 +510,14 @@ jobs:
 
               @Override
               protected void onDestroy() {
+
                   if (webView != null) {
+                      webView.stopLoading();
+                      webView.loadUrl("about:blank");
                       webView.destroy();
                       webView = null;
                   }
+
                   super.onDestroy();
               }
           }
@@ -176,9 +526,26 @@ jobs:
       - name: Build APK
         run: gradle --no-daemon assembleDebug
 
+      - name: Verify APK
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+
+          test -s "$APK"
+
+          echo "APK size:"
+          ls -lh "$APK"
+
+          echo "APK file type:"
+          file "$APK"
+
+          echo "Checking APK archive:"
+          unzip -t "$APK" | tail -n 2
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TAURUS-GAMING-ADMIN-APK
+          name: TAURUS-GAMING-ADMIN-APK-v1.1
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 30
