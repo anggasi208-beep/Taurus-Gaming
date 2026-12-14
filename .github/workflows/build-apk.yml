@@ -1,4 +1,3 @@
-
 name: Build Taurus Gaming Admin APK
 
 on:
@@ -34,6 +33,8 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/taurusgaming/admin
           mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -73,8 +74,8 @@ jobs:
                   applicationId 'com.taurusgaming.admin'
                   minSdk 23
                   targetSdk 35
-                  versionCode 3
-                  versionName '1.2'
+                  versionCode 4
+                  versionName '1.3'
               }
 
               compileOptions {
@@ -87,12 +88,17 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
               <application
                   android:label="TAURUS GAMING ADMIN"
+                  android:icon="@drawable/ic_launcher"
+                  android:roundIcon="@drawable/ic_launcher"
                   android:theme="@style/AppTheme"
-                  android:usesCleartextTraffic="false">
+                  android:usesCleartextTraffic="false"
+                  android:allowBackup="false"
+                  android:supportsRtl="true">
 
                   <activity
                       android:name=".MainActivity"
@@ -100,13 +106,69 @@ jobs:
                       android:exported="true">
 
                       <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
 
                   </activity>
               </application>
           </manifest>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_launcher.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+
+              <path
+                  android:fillColor="#19002B"
+                  android:pathData="M0,0h108v108h-108z" />
+
+              <path
+                  android:fillColor="#8B20D0"
+                  android:pathData="M8,29 L3,9 L26,22 L39,27 L69,27 L82,22 L105,9 L100,29 L85,43 L77,39 L31,39 L23,43 Z" />
+
+              <path
+                  android:fillColor="#B95BFF"
+                  android:pathData="M13,16 L28,27 L37,33 L28,37 L16,29 Z M95,16 L80,27 L71,33 L80,37 L92,29 Z" />
+
+              <path
+                  android:fillColor="#6D16B0"
+                  android:pathData="M25,34 L39,29 L69,29 L83,34 L78,75 L54,96 L30,75 Z" />
+
+              <path
+                  android:fillColor="#B45AFF"
+                  android:pathData="M30,42 L43,36 L54,42 L65,36 L78,42 L73,72 L54,88 L35,72 Z" />
+
+              <path
+                  android:fillColor="#19002B"
+                  android:pathData="M36,55 L49,51 L45,61 L35,63 Z M72,55 L59,51 L63,61 L73,63 Z" />
+
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M38,55 L47,54 L43,59 Z M70,55 L61,54 L65,59 Z" />
+
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M40,32 L68,32 L63,42 L59,42 L59,69 L49,69 L49,42 L45,42 Z" />
+
+              <path
+                  android:fillColor="#DFAEFF"
+                  android:pathData="M43,74 Q54,68 65,74 Q54,85 43,74 Z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/splash_background.xml <<'EOF'
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="#19002B" />
+              <item
+                  android:drawable="@drawable/ic_launcher"
+                  android:gravity="center"
+                  android:width="180dp"
+                  android:height="180dp" />
+          </layer-list>
           EOF
 
           cat > app/src/main/res/values/styles.xml <<'EOF'
@@ -117,6 +179,7 @@ jobs:
                   <item name="android:statusBarColor">#1B263B</item>
                   <item name="android:navigationBarColor">#101522</item>
                   <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowBackground">@drawable/splash_background</item>
               </style>
           </resources>
           EOF
@@ -129,9 +192,10 @@ jobs:
           import android.content.ActivityNotFoundException;
           import android.content.Context;
           import android.content.Intent;
-          import android.graphics.Color;
           import android.graphics.Bitmap;
+          import android.graphics.Color;
           import android.net.Uri;
+          import android.net.http.SslError;
           import android.os.Bundle;
           import android.os.Environment;
           import android.view.Gravity;
@@ -146,7 +210,6 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import android.net.http.SslError;
           import android.widget.Button;
           import android.widget.FrameLayout;
           import android.widget.LinearLayout;
@@ -172,7 +235,6 @@ jobs:
                   getWindow().setNavigationBarColor(Color.rgb(16, 21, 34));
 
                   FrameLayout root = new FrameLayout(this);
-
                   webView = new WebView(this);
 
                   root.addView(webView, new FrameLayout.LayoutParams(
@@ -191,7 +253,6 @@ jobs:
                   setContentView(root);
 
                   WebSettings settings = webView.getSettings();
-
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
                   settings.setDatabaseEnabled(true);
@@ -205,6 +266,8 @@ jobs:
                   settings.setMixedContentMode(
                       WebSettings.MIXED_CONTENT_NEVER_ALLOW
                   );
+                  settings.setLoadsImagesAutomatically(true);
+                  settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
                   CookieManager cookies = CookieManager.getInstance();
                   cookies.setAcceptCookie(true);
@@ -213,15 +276,12 @@ jobs:
                   webView.setWebChromeClient(new WebChromeClient());
 
                   webView.setWebViewClient(new WebViewClient() {
-
                       @Override
                       public boolean shouldOverrideUrlLoading(
                           WebView view,
                           WebResourceRequest request
                       ) {
-                          return openOrKeepUrl(
-                              request.getUrl().toString()
-                          );
+                          return openOrKeepUrl(request.getUrl());
                       }
 
                       @Override
@@ -229,7 +289,7 @@ jobs:
                           WebView view,
                           String url
                       ) {
-                          return openOrKeepUrl(url);
+                          return openOrKeepUrl(Uri.parse(url));
                       }
 
                       @Override
@@ -238,6 +298,11 @@ jobs:
                           String url,
                           Bitmap favicon
                       ) {
+                          errorPanel.setVisibility(View.GONE);
+                      }
+
+                      @Override
+                      public void onPageFinished(WebView view, String url) {
                           errorPanel.setVisibility(View.GONE);
                       }
 
@@ -277,124 +342,104 @@ jobs:
                       }
                   });
 
-                  webView.setDownloadListener(
-                      new DownloadListener() {
+                  webView.setDownloadListener(new DownloadListener() {
+                      @Override
+                      public void onDownloadStart(
+                          String url,
+                          String userAgent,
+                          String contentDisposition,
+                          String mimeType,
+                          long contentLength
+                      ) {
+                          try {
+                              DownloadManager.Request request =
+                                  new DownloadManager.Request(Uri.parse(url));
 
-                          @Override
-                          public void onDownloadStart(
-                              String url,
-                              String userAgent,
-                              String contentDisposition,
-                              String mimeType,
-                              long contentLength
-                          ) {
-                              try {
-                                  DownloadManager.Request request =
-                                      new DownloadManager.Request(
-                                          Uri.parse(url)
-                                      );
+                              String filename = URLUtil.guessFileName(
+                                  url,
+                                  contentDisposition,
+                                  mimeType
+                              );
 
-                                  String filename =
-                                      URLUtil.guessFileName(
-                                          url,
-                                          contentDisposition,
-                                          mimeType
-                                      );
-
-                                  request.setTitle(filename);
-                                  request.setDescription(
-                                      "Unduhan Taurus Gaming Admin"
-                                  );
-
-                                  request.setNotificationVisibility(
-                                      DownloadManager.Request
+                              request.setTitle(filename);
+                              request.setDescription(
+                                  "Unduhan Taurus Gaming Admin"
+                              );
+                              request.setNotificationVisibility(
+                                  DownloadManager.Request
                                       .VISIBILITY_VISIBLE_NOTIFY_COMPLETED
-                                  );
+                              );
+                              request.setDestinationInExternalPublicDir(
+                                  Environment.DIRECTORY_DOWNLOADS,
+                                  filename
+                              );
 
-                                  request.setDestinationInExternalPublicDir(
-                                      Environment.DIRECTORY_DOWNLOADS,
-                                      filename
-                                  );
+                              String cookie =
+                                  CookieManager.getInstance().getCookie(url);
 
-                                  String cookie =
-                                      CookieManager.getInstance()
-                                      .getCookie(url);
-
-                                  if (cookie != null) {
-                                      request.addRequestHeader(
-                                          "Cookie",
-                                          cookie
-                                      );
-                                  }
-
-                                  if (userAgent != null) {
-                                      request.addRequestHeader(
-                                          "User-Agent",
-                                          userAgent
-                                      );
-                                  }
-
-                                  if (mimeType != null) {
-                                      request.setMimeType(mimeType);
-                                  }
-
-                                  DownloadManager manager =
-                                      (DownloadManager)
-                                      getSystemService(
-                                          Context.DOWNLOAD_SERVICE
-                                      );
-
-                                  manager.enqueue(request);
-
-                                  Toast.makeText(
-                                      MainActivity.this,
-                                      "Unduhan dimulai",
-                                      Toast.LENGTH_SHORT
-                                  ).show();
-
-                              } catch (Exception e) {
-                                  Toast.makeText(
-                                      MainActivity.this,
-                                      "Tidak dapat mengunduh file",
-                                      Toast.LENGTH_LONG
-                                  ).show();
+                              if (cookie != null) {
+                                  request.addRequestHeader("Cookie", cookie);
                               }
+
+                              if (userAgent != null) {
+                                  request.addRequestHeader(
+                                      "User-Agent",
+                                      userAgent
+                                  );
+                              }
+
+                              if (mimeType != null) {
+                                  request.setMimeType(mimeType);
+                              }
+
+                              DownloadManager manager =
+                                  (DownloadManager) getSystemService(
+                                      Context.DOWNLOAD_SERVICE
+                                  );
+
+                              manager.enqueue(request);
+
+                              Toast.makeText(
+                                  MainActivity.this,
+                                  "Unduhan dimulai",
+                                  Toast.LENGTH_SHORT
+                              ).show();
+
+                          } catch (Exception e) {
+                              Toast.makeText(
+                                  MainActivity.this,
+                                  "Tidak dapat mengunduh file",
+                                  Toast.LENGTH_LONG
+                              ).show();
                           }
                       }
-                  );
+                  });
 
                   if (savedInstanceState != null) {
                       webView.restoreState(savedInstanceState);
                   }
 
                   if (webView.getUrl() == null) {
-                      webView.loadUrl(HOME_URL);
+                      loadAdminPage();
                   }
               }
 
-              private boolean openOrKeepUrl(String url) {
-
-                  Uri uri = Uri.parse(url);
+              private boolean openOrKeepUrl(Uri uri) {
                   String scheme = uri.getScheme();
+                  String host = uri.getHost();
 
                   if (
                       ("https".equalsIgnoreCase(scheme) ||
                        "http".equalsIgnoreCase(scheme)) &&
-                      HOME_HOST.equalsIgnoreCase(uri.getHost())
+                      HOME_HOST.equalsIgnoreCase(host)
                   ) {
                       return false;
                   }
 
                   try {
-                      Intent intent = new Intent(
-                          Intent.ACTION_VIEW,
-                          uri
-                      );
-
+                      Intent intent = new Intent(Intent.ACTION_VIEW, uri);
                       startActivity(intent);
-
                   } catch (ActivityNotFoundException e) {
-
                       Toast.makeText(
                           this,
                           "Tidak ada aplikasi untuk membuka tautan ini",
@@ -405,32 +450,31 @@ jobs:
                   return true;
               }
 
+              private void loadAdminPage() {
+                  if (webView != null) {
+                      errorPanel.setVisibility(View.GONE);
+                      webView.loadUrl(HOME_URL);
+                  }
+              }
+
               private LinearLayout createErrorPanel() {
-
                   LinearLayout panel = new LinearLayout(this);
-
                   panel.setOrientation(LinearLayout.VERTICAL);
                   panel.setGravity(Gravity.CENTER);
                   panel.setPadding(32, 32, 32, 32);
-                  panel.setBackgroundColor(
-                      Color.rgb(16, 21, 34)
-                  );
+                  panel.setBackgroundColor(Color.rgb(16, 21, 34));
 
                   TextView title = new TextView(this);
-
                   title.setText("Koneksi bermasalah");
                   title.setTextColor(Color.WHITE);
                   title.setTextSize(22);
                   title.setGravity(Gravity.CENTER);
-
                   panel.addView(title);
 
                   TextView detail = new TextView(this);
-
                   detail.setText(
                       "Periksa koneksi internet, lalu coba muat ulang halaman admin."
                   );
-
                   detail.setTextColor(Color.LTGRAY);
                   detail.setTextSize(15);
                   detail.setGravity(Gravity.CENTER);
@@ -440,20 +484,12 @@ jobs:
                           LinearLayout.LayoutParams.MATCH_PARENT,
                           LinearLayout.LayoutParams.WRAP_CONTENT
                       );
-
                   detailParams.setMargins(0, 14, 0, 20);
-
                   panel.addView(detail, detailParams);
 
                   Button retry = new Button(this);
-
                   retry.setText("COBA LAGI");
-
-                  retry.setOnClickListener(v -> {
-                      errorPanel.setVisibility(View.GONE);
-                      webView.loadUrl(HOME_URL);
-                  });
-
+                  retry.setOnClickListener(v -> loadAdminPage());
                   panel.addView(retry);
 
                   return panel;
@@ -467,29 +503,23 @@ jobs:
 
               @Override
               protected void onSaveInstanceState(Bundle outState) {
-
                   if (webView != null) {
                       webView.saveState(outState);
                   }
-
                   super.onSaveInstanceState(outState);
               }
 
               @Override
               protected void onPause() {
-
                   if (webView != null) {
                       webView.onPause();
                   }
-
                   super.onPause();
               }
 
               @Override
               protected void onResume() {
-
                   super.onResume();
-
                   if (webView != null) {
                       webView.onResume();
                   }
@@ -497,11 +527,18 @@ jobs:
 
               @Override
               public void onBackPressed() {
+                  if (errorPanel != null &&
+                      errorPanel.getVisibility() == View.VISIBLE) {
+                      errorPanel.setVisibility(View.GONE);
+                      if (webView != null && webView.canGoBack()) {
+                          webView.goBack();
+                      } else {
+                          loadAdminPage();
+                      }
+                      return;
+                  }
 
-                  if (
-                      webView != null &&
-                      webView.canGoBack()
-                  ) {
+                  if (webView != null && webView.canGoBack()) {
                       webView.goBack();
                   } else {
                       super.onBackPressed();
@@ -510,14 +547,12 @@ jobs:
 
               @Override
               protected void onDestroy() {
-
                   if (webView != null) {
                       webView.stopLoading();
                       webView.loadUrl("about:blank");
                       webView.destroy();
                       webView = null;
                   }
-
                   super.onDestroy();
               }
           }
@@ -530,22 +565,18 @@ jobs:
         shell: bash
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
-
           test -s "$APK"
-
           echo "APK size:"
           ls -lh "$APK"
-
           echo "APK file type:"
           file "$APK"
-
           echo "Checking APK archive:"
           unzip -t "$APK" | tail -n 2
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TAURUS-GAMING-ADMIN-APK-v1.2
+          name: TAURUS-GAMING-ADMIN-APK-v1.3
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
