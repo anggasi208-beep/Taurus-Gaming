@@ -83,12 +83,11 @@ td,th{padding:9px 7px;border-bottom:1px solid #42506a;text-align:left;white-spac
 <div class="panel menu-page" id="menuStore"><div class="menu-back"><button class="gray" onclick="backToMenu()">← KEMBALI KE MENU</button></div><h2 class="menu-title">Status Toko</h2><p id="storeStatusText" class="small">Memuat status toko...</p><button id="storeToggleBtn" class="red full" onclick="toggleStore()">TUTUP TOKO</button><p class="small">Status berlaku sampai admin menekan tombol BUKA TOKO.</p><p class="small">Otomatisasi mulai booking tetap dijalankan oleh Cron Supabase. Jangan menghapus atau menggandakan job Cron yang sudah aktif.</p></div>
 
 <div class="panel menu-page" id="menuManage"><div class="menu-back"><button class="gray" onclick="backToMenu()">← KEMBALI KE MENU</button></div><h2 class="menu-title">Kelola Booking & Unit PS</h2>
-<h3>Permintaan Booking Pelanggan</h3><p class="small">Pending bisa diedit dan belum mengunci jadwal. Setelah DP 50% diterima, ubah menjadi BOOKED agar jadwal langsung terkunci dan tampil di web pelanggan.</p>
-<label for="bookingRequestFilter">Tampilkan permintaan booking</label>
-<select id="bookingRequestFilter" onchange="loadBookingRequests(this.value)">
-<option value="Semua">SEMUA STATUS</option><option value="Pending">PENDING</option><option value="BOOKED">BOOKED</option>
-</select>
-<div id="bookingRequests" class="small">Memuat permintaan booking...</div><hr><h3>Kelola Unit PS3 & PS4</h3><div id="units" class="unit-grid"></div><hr><h3>Jadwal Manual / Perbaikan Unit</h3><p class="small">Gunakan bagian ini untuk blok jadwal manual dan mode perbaikan.</p>
+<h3>Kelola Unit PS3 & PS4</h3><div id="units" class="unit-grid"></div>
+<hr><h3>Kelola Booking</h3>
+<p class="small">Semua booking Pending dan BOOKED tampil otomatis di sini. Pending dapat diedit. Setelah DP 50% diterima, ubah menjadi BOOKED agar jadwal terkunci dan tersinkron ke web pelanggan.</p>
+<div id="bookingRequests" class="small">Memuat semua booking...</div>
+<hr><h3>Tambah Booking / Jadwal Manual</h3><p class="small">Gunakan bagian ini untuk blok jadwal manual dan mode perbaikan.</p>
 <label>Pilih hari booking</label><div class="booking-day-toggle">
 <button type="button" id="adminTodayBtn" class="active" onclick="selectBookingDay('today')">HARI INI</button>
 <button type="button" id="adminTomorrowBtn" onclick="selectBookingDay('tomorrow')">BESOK</button>
@@ -164,7 +163,7 @@ async function changePassword(){if(!recoverySession){$("resetMsg").textContent="
 async function login(){$("loginMsg").textContent="Memeriksa akun...";const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMsg").textContent=error.message;return}await checkAdmin(data.user.id)}
 async function checkAdmin(uid){const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",uid).maybeSingle();if(error||!data){await db.auth.signOut();$("loginMsg").textContent="Akun belum terdaftar sebagai admin.";return}await showDashboard()}
 async function logout(){clearInterval(refreshInterval);if(chatPollTimer)clearInterval(chatPollTimer);await db.auth.signOut();location.reload()}
-async function showDashboard(){hideAll();$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");renderAdminMenu("home");history.replaceState({taurusAdminRoot:true,taurusAdminMenu:"home"},"",location.href);history.pushState({taurusAdminRoot:true,taurusAdminMenu:"home"},"",location.href);$("storeStatusText").textContent="Menghubungkan ke Supabase...";await Promise.allSettled([refresh(),loadHistory()]);if(refreshInterval)clearInterval(refreshInterval);refreshInterval=setInterval(async()=>{if(document.hidden||refreshBusy)return;await refresh();if(currentMenu==="menuManage")loadBookingRequests(activeBookingFilter);if(currentMenu==="menuChat")loadChatConversations()},20000)}
+async function showDashboard(){hideAll();$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");renderAdminMenu("home");history.replaceState({taurusAdminRoot:true,taurusAdminMenu:"home"},"",location.href);history.pushState({taurusAdminRoot:true,taurusAdminMenu:"home"},"",location.href);$("storeStatusText").textContent="Menghubungkan ke Supabase...";await Promise.allSettled([refresh(),loadHistory()]);if(refreshInterval)clearInterval(refreshInterval);refreshInterval=setInterval(async()=>{if(document.hidden||refreshBusy)return;await refresh();if(currentMenu==="menuManage")loadBookingRequests();if(currentMenu==="menuChat")loadChatConversations()},10000)}
 function price(type,mins){const get=m=>Number(prices.find(p=>String(p.console_type).toUpperCase()===String(type).toUpperCase()&&Number(p.duration_minutes)===m)?.price??0);const hourly=get(60),three=get(180);if(String(type).toUpperCase()==="PS3"){const four=get(240),extra=get(300)||4500;if(mins<180)return mins*hourly/60;if(mins<=240)return three+(mins-180)*(four-three)/60;return four+(mins-240)*extra/60}const two=get(120)||15000,extra=get(240)||7500;if(mins<=60)return mins*hourly/60;if(mins<=120)return hourly+(mins-60)*(two-hourly)/60;if(mins<=180)return two+(mins-120)*(three-two)/60;return three+(mins-180)*extra/60}
 function unitTitle(unit){const raw=String(unit.unit_name||"").trim(),match=raw.match(/^(PS[34])[- _]?(\d+)$/i);return match?match[1].toUpperCase()+" NOMOR "+match[2]:raw.toUpperCase()}
 function jakartaDayRange(date){const [y,m,d]=date.split("-").map(Number);return {start:new Date(Date.UTC(y,m-1,d,-7,0,0,0)).toISOString(),end:new Date(Date.UTC(y,m-1,d+1,-7,0,0,0)).toISOString()}}
@@ -228,7 +227,8 @@ async function confirmManualBookingStatus(status){
  message(status==="BOOKED"?"Booking BOOKED dan jadwal berhasil dikunci.":status==="Ditolak"?"Booking tercatat sebagai Ditolak.":"Booking tersimpan sebagai Pending tanpa mengunci jadwal.");
  $("scheduleCustomer").value="";
  closeBookingStatusModal();
- await loadBookingRequests($("bookingRequestFilter")?.value||"Semua");
+ bookingListRenderSignature='';
+ await loadBookingRequests();
  await loadSchedules();
  await refresh();
 }
@@ -262,7 +262,7 @@ function renderAdminMenu(id){
  if(valid==="menuHistory")loadHistory();
  if(valid==="menuStats")loadPlayStats();
  if(valid==="menuElectric")loadElectricReport();
- if(valid==="menuManage")loadBookingRequests(activeBookingFilter);
+ if(valid==="menuManage")loadBookingRequests();
  if(valid==="menuChat"){
   loadChatConversations();
   chatPollTimer=setInterval(()=>{
@@ -313,21 +313,28 @@ async function loadPlayStats(){const out=$("playStatsChart"),token=++statsReques
 async function loadElectricReport(){const out=$("electricBreakdown");try{const rows=await fetchPeriodSessions($("electricPeriod").value),cfg=readElectricSettings(),tariff=Number(cfg.tariff)||0;let kwh=0,byType={PS3:0,PS4:0};rows.forEach(r=>{const unit=units.find(u=>Number(u.id)===Number(r.unit_id));if(!unit)return;const watts=getUnitElectric(unit.id),total=(Number(watts.ps)||0)+(Number(watts.tv)||0)+(Number(watts.charger)||0),hours=sessionMinutes(r)/60,used=total*hours/1000;kwh+=used;const type=String(unit.console_type||"").toUpperCase();if(type in byType)byType[type]+=used});$("electricKwh").textContent=kwh.toFixed(3)+" kWh";$("electricCost").textContent=money(kwh*tariff);out.textContent="PS3: "+byType.PS3.toFixed(3)+" kWh ("+money(byType.PS3*tariff)+") · PS4: "+byType.PS4.toFixed(3)+" kWh ("+money(byType.PS4*tariff)+"). "+(tariff?"Tarif: "+money(tariff)+"/kWh.":"Masukkan tarif PLN untuk menghitung biaya rupiah.")}catch(e){out.textContent="Gagal menghitung listrik: "+e.message}}
 
 
-let activeBookingFilter="Pending",activeChatConversation=null,chatPollTimer=null;
+let activeChatConversation=null,chatPollTimer=null,bookingListRenderSignature="";
 function adminBookingButton(id,status,label,cls){return `<button class="${cls||''}" onclick="setBookingStatus(${Number(id)},'${status}')">${label}</button>`}
-async function loadBookingRequests(status='Semua'){
- activeBookingFilter=status;
- const root=$('bookingRequests');if(!root)return;root.textContent='Memuat permintaan booking...';
- let query=db.from('taurus_booking_requests').select('*').order('created_at',{ascending:false}).limit(100);
- if(status!=='Semua')query=query.eq('status',status);
- const {data,error}=await query;
- if(error){root.textContent='Belum dapat membaca permintaan booking: '+error.message+'. Pastikan SQL setup sudah dijalankan.';return}
- if(!data?.length){root.textContent='Belum ada booking pada filter '+status+'.';return}
- root.innerHTML=data.map(x=>{
+async function loadBookingRequests(){
+ const root=$('bookingRequests');if(!root)return;
+ const {data,error}=await db.from('taurus_booking_requests').select('*').order('created_at',{ascending:false}).limit(200);
+ if(error){
+  const errText='Belum dapat membaca permintaan booking: '+error.message+'. Pastikan SQL setup sudah dijalankan.';
+  if(root.textContent!==errText)root.textContent=errText;
+  return;
+ }
+ const rows=data||[];
+ const signature=JSON.stringify(rows.map(x=>[x.id,x.customer_name,x.console_type,x.booking_date,x.unit_id,x.start_time,x.end_time,x.duration_minutes,x.estimated_price,x.status,x.created_at]));
+ if(signature===bookingListRenderSignature)return;
+ bookingListRenderSignature=signature;
+ if(!rows.length){root.textContent='Belum ada booking. Booking baru akan muncul otomatis di bagian ini.';return}
+ root.innerHTML=rows.map(x=>{
   const unit=units.find(u=>Number(u.id)===Number(x.unit_id));
   const actions=x.status==='Pending'
    ?`<button class="yellow" onclick="editPendingBooking(${Number(x.id)})">UBAH JADWAL / DATA</button><button class="green" onclick="setBookingStatus(${Number(x.id)},'BOOKED')">DP DITERIMA — UBAH KE BOOKED</button>`
-   :`<button class="yellow" onclick="openBookedScheduleEditor(${Number(x.id)})">UBAH JADWAL BOOKED</button><span class="status">BOOKED · JADWAL TERKUNCI</span>`;
+   :x.status==='BOOKED'
+    ?`<button class="yellow" onclick="openBookedScheduleEditor(${Number(x.id)})">UBAH JADWAL BOOKED</button><span class="status">BOOKED · JADWAL TERKUNCI</span>`
+    :`<span class="status">DITOLAK</span>`;
   return `<div class="schedule-row"><strong>${escapeHTML(x.customer_name||'Pelanggan')} · ${escapeHTML(x.console_type||'PS')}</strong><p class="small">${escapeHTML(x.booking_date)} · ${escapeHTML(String(x.start_time).slice(0,5))}–${escapeHTML(String(x.end_time).slice(0,5))} · ${escapeHTML(unit?unitTitle(unit):'Unit '+x.unit_id)}<br>Durasi: ${Number(x.duration_minutes)||0} menit · Estimasi: ${money(x.estimated_price)}<br>Status: ${escapeHTML(x.status)}<br>Dikirim: ${new Date(x.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}</p>${actions}</div>`;
  }).join('');
 }
@@ -348,7 +355,8 @@ async function editPendingBooking(id){
  }).eq('id',id).eq('status','Pending');
  if(updateError){alert('Gagal mengubah booking: '+updateError.message);return}
  alert('Data booking Pending berhasil diperbarui. Jadwal tetap belum dikunci.');
- await loadBookingRequests(activeBookingFilter);
+ bookingListRenderSignature='';
+ await loadBookingRequests();
 }
 async function openBookedScheduleEditor(id){
  const {data:x,error}=await db.from('taurus_booking_requests').select('*').eq('id',id).maybeSingle();
@@ -371,7 +379,7 @@ async function setBookingStatus(id,status){
  const {data,error}=await db.rpc('taurus_admin_set_booking_status',{p_request_id:id,p_status:'BOOKED'});
  if(error){alert('Gagal mengubah status: '+error.message);return}
  alert(data||'Booking berhasil diubah menjadi BOOKED.');
- await loadBookingRequests(activeBookingFilter);await refresh();
+ bookingListRenderSignature='';await loadBookingRequests();await refresh();
 }
 function chatEscape(s){return escapeHTML(String(s??''))}
 async function loadChatConversations(){const root=$('chatConversationList');if(!root)return;const {data,error}=await db.rpc('taurus_chat_admin_list');if(error){root.textContent='Gagal memuat chat: '+error.message+'. Pastikan SQL Live Chat sudah dijalankan.';return}if(!data?.length){root.textContent='Belum ada pesan dari pelanggan.';return}root.innerHTML=data.map(c=>`<button class="full gray" style="text-align:left;margin:5px 0" onclick="openAdminChat('${c.id}')">${chatEscape(c.customer_name||'Pelanggan')} · ${c.unread_count||0} belum dibaca<br><span class="small">${chatEscape(c.last_message||'Belum ada pesan')}</span></button>`).join('');if(activeChatConversation)await loadAdminChatMessages()}
