@@ -63,6 +63,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
 const WHATSAPP_NUMBER="6283113359440";
+const CUSTOMER_SITE_URL="https://taurusgaming208.github.io/Taurus-Gaming/";
 /* Admin memakai halaman lama index.html; halaman pelanggan ini tetap Jadwal-admin.html. */
 const ADMIN_PAGE_URL="https://taurusgaming208.github.io/Taurus-Gaming/index.html";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -125,10 +126,10 @@ async function submitMemberAuth(){
   if(authMode==="register"){
    const name=$("memberName").value.trim(),phone=$("memberPhone").value.trim();
    if(!name){authMessage("Masukkan nama member.");return}
-   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone,account_type:"member"}}});
+   const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:CUSTOMER_SITE_URL,data:{full_name:name,phone,account_type:"member"}}});
    if(error)throw error;
    if(data.session&&data.user){memberSession=data.session;const saved=await saveMemberProfile(data.user,name,phone);updateMemberMenu();renderMemberDashboard();showPage("memberDashboardPage");authMessage(saved.ok?"Pendaftaran berhasil. Selamat datang!":"Akun berhasil dibuat, tetapi profil belum tersimpan: "+saved.message)}
-   else{authMessage("Pendaftaran berhasil dikirim. Periksa email untuk verifikasi. Setelah verifikasi, login untuk menyimpan dan melengkapi profil Member.")}
+   else{authMessage("Pendaftaran berhasil dikirim. Buka email verifikasi dari Supabase. Setelah verifikasi, kamu akan diarahkan kembali ke website Taurus Gaming. Jika masih muncul 404, periksa URL Configuration Supabase.")}
   }else{
    const {data,error}=await db.auth.signInWithPassword({email,password});
    if(error)throw error;
