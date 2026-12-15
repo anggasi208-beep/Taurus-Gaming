@@ -524,7 +524,22 @@ async function savePaymentSettings(){
 function chatEscape(s){return escapeHTML(String(s??''))}
 async function loadChatConversations(){const root=$('chatConversationList');if(!root)return;const {data,error}=await db.rpc('taurus_chat_admin_list');if(error){root.textContent='Gagal memuat chat: '+error.message+'. Pastikan SQL Live Chat sudah dijalankan.';return}if(!data?.length){root.textContent='Belum ada pesan dari pelanggan.';return}root.innerHTML=data.map(c=>`<button class="full gray" style="text-align:left;margin:5px 0" onclick="openAdminChat('${c.id}')">${chatEscape(c.customer_name||'Pelanggan')} · ${c.unread_count||0} belum dibaca<br><span class="small">${chatEscape(c.last_message||'Belum ada pesan')}</span></button>`).join('');if(activeChatConversation)await loadAdminChatMessages()}
 async function openAdminChat(id){activeChatConversation=id;$('chatActiveTitle').textContent='Percakapan pelanggan';await loadAdminChatMessages()}
-async function loadAdminChatMessages(){if(!activeChatConversation)return;const root=$('chatAdminMessages');const {data,error}=await db.rpc('taurus_chat_admin_messages',{p_conversation_id:activeChatConversation});if(error){root.textContent='Gagal membaca pesan: '+error.message;return}root.innerHTML=(data||[]).map(m=>`<div style="padding:7px;margin:5px 0;border-radius:8px;background:${m.sender_type==='admin'?'#174b68':'#34445f'}"><strong>${m.sender_type==='admin'?'Admin':'Pelanggan'}</strong><br>${chatEscape(m.message)}<div class="small">${new Date(m.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}</div></div>`).join('')||'Belum ada pesan.';root.scrollTop=root.scrollHeight}
+async function loadAdminChatMessages(){
+ if(!activeChatConversation)return;
+ const root=$('chatAdminMessages');
+ if(!root)return;
+ const {data,error}=await db.rpc('taurus_chat_admin_messages',{p_conversation_id:activeChatConversation});
+ if(error){root.textContent='Gagal membaca pesan: '+error.message;return}
+ // RPC SQL mengembalikan kolom sender dan body. Fallback menjaga kompatibilitas
+ // jika project masih memakai versi RPC lama dengan sender_type dan message.
+ root.innerHTML=(data||[]).map(m=>{
+  const sender=m.sender??m.sender_type??'customer';
+  const body=m.body??m.message??'';
+  const isAdmin=sender==='admin';
+  return `<div style="padding:8px;margin:6px 0;border-radius:10px;background:${isAdmin?'#174b68':'#34445f'};color:#fff;white-space:pre-wrap;overflow-wrap:anywhere"><strong>${isAdmin?'Admin':'Pelanggan'}</strong><br>${chatEscape(body)}<div class="small" style="opacity:.8;margin-top:4px">${new Date(m.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}</div></div>`;
+ }).join('')||'Belum ada pesan.';
+ root.scrollTop=root.scrollHeight;
+}
 async function sendAdminChatReply(){const body=$('chatAdminReply').value.trim();if(!activeChatConversation){alert('Pilih percakapan terlebih dahulu.');return}if(!body)return;const {error}=await db.rpc('taurus_chat_admin_reply',{p_conversation_id:activeChatConversation,p_body:body});if(error){alert('Gagal mengirim balasan: '+error.message);return}$('chatAdminReply').value='';await loadAdminChatMessages();await loadChatConversations()}
 
 $("reportDate").value=indonesiaDate();syncBookingDate();attach24HourInput("scheduleStart");attach24HourInput("scheduleEnd");$("bookingDay").addEventListener("change",()=>{syncBookingDate();loadSchedules()});$("scheduleUnit").addEventListener("change",loadSchedules);$("electricPeriod").addEventListener("change",loadElectricReport);$("statsPeriod").addEventListener("change",()=>{const custom=$("statsPeriod").value==="custom";$("statsCustomRange").classList.toggle("hidden",!custom);$("applyStatsRange").classList.toggle("hidden",!custom);if(!custom)loadPlayStats()});setInterval(updateTimers,1000);window.addEventListener("online",resumeDashboard);document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeDashboard()});window.addEventListener("focus",resumeDashboard);
@@ -532,3 +547,4 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"&&sess
 (async()=>{const {data,error}=await db.auth.getSession();if(recoveryPending){if(data.session)recoverySession=true;showReset();return}if(error){showLogin();$("loginMsg").textContent="Gagal memeriksa sesi: "+error.message;return}if(data.session)await checkAdmin(data.session.user.id);else showLogin()})();
 </script>
 </body>
+</html>
