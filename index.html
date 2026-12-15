@@ -589,7 +589,7 @@ async function uploadChatImage(file,sender){
 async function loadChatConversations(){const root=$('chatConversationList');if(!root)return;const {data,error}=await db.rpc('taurus_chat_admin_list');if(error){root.textContent='Gagal memuat chat: '+error.message+'. Pastikan SQL Live Chat sudah dijalankan.';return}if(!data?.length){root.textContent='Belum ada pesan dari pelanggan.';return}root.innerHTML=data.map(c=>`<button class="full gray" style="text-align:left;margin:5px 0" onclick="openAdminChat('${c.id}')">${chatEscape(c.customer_name||'Pelanggan')} · ${c.unread_count||0} belum dibaca<br><span class="small">${chatConversationPreview(c.last_message)}</span></button>`).join('');if(activeChatConversation)await loadAdminChatMessages()}
 async function openAdminChat(id){activeChatConversation=id;$('chatActiveTitle').textContent='Percakapan pelanggan';await loadAdminChatMessages()}
 async function loadAdminChatMessages(){if(!activeChatConversation)return;const root=$('chatAdminMessages');const {data,error}=await db.rpc('taurus_chat_admin_messages',{p_conversation_id:activeChatConversation});if(error){root.textContent='Gagal membaca pesan: '+error.message;return}root.innerHTML=(data||[]).map(m=>`<div style="padding:7px;margin:5px 0;border-radius:8px;background:${m.sender_type==='admin'?'#174b68':'#34445f'}"><strong>${m.sender_type==='admin'?'Admin':'Pelanggan'}</strong><br>${chatImageMarkup(m.message)}<div class="small">${new Date(m.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}</div></div>`).join('')||'Belum ada pesan.';root.scrollTop=root.scrollHeight}
-async function sendAdminChatReply(){const input=$('chatAdminReply'),body=input.value.trim();if(!activeChatConversation){alert('Pilih percakapan terlebih dahulu.');return}if(!body)return;const {error}=await db.rpc('taurus_chat_admin_reply',{p_conversation_id:activeChatConversation,p_body:body});if(error){alert('Gagal mengirim balasan: '+error.message);return}input.value='';await loadAdminChatMessages();await loadChatConversations()}
+async function sendAdminChatReply(){const input=$('chatAdminReply'),body=input.value.trim();if(!activeChatConversation){alert('Pilih percakapan terlebih dahulu.');return}if(!body)return;const {error}=await db.rpc('taurus_chat_admin_reply',{p_conversation_id:activeChatConversation,p_message:body});if(error){alert('Gagal mengirim balasan: '+error.message);return}input.value='';await loadAdminChatMessages();await loadChatConversations()}
 async function sendAdminChatImage(input){
  const file=input.files?.[0];if(!file)return;
  const status=$('adminChatUploadStatus');
@@ -597,7 +597,7 @@ async function sendAdminChatImage(input){
  status.textContent='Mengompres dan mengunggah foto...';input.disabled=true;
  try{
   const url=await uploadChatImage(file,'admin');
-  const {error}=await db.rpc('taurus_chat_admin_reply',{p_conversation_id:activeChatConversation,p_body:CHAT_IMAGE_PREFIX+url});
+  const {error}=await db.rpc('taurus_chat_admin_reply',{p_conversation_id:activeChatConversation,p_message:CHAT_IMAGE_PREFIX+url});
   if(error)throw error;
   status.textContent='Foto berhasil dikirim.';await loadAdminChatMessages();await loadChatConversations();
  }catch(e){status.textContent='Foto gagal dikirim: '+(e.message||e);}
