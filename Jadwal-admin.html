@@ -186,6 +186,21 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
 const WHATSAPP_NUMBER="6283113359440";
+
+// Membuka WhatsApp memakai tautan universal yang sama seperti tautan WA di beranda.
+// Dipanggil langsung dari klik pelanggan agar iOS/Safari mengizinkan perpindahan aplikasi.
+function openWhatsAppMessage(message=""){
+ const url="https://wa.me/"+WHATSAPP_NUMBER+(message?"?text="+encodeURIComponent(message):"");
+ const link=document.createElement("a");
+ link.href=url;
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ link.style.display="none";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+}
+
 const CUSTOMER_MEMBER_CALLBACK="https://taurusgaming208.github.io/Taurus-Gaming/Jadwal-admin.html?member-confirmed=1";
 /* Admin memakai halaman lama index.html; halaman pelanggan ini tetap Jadwal-admin.html. */
 const ADMIN_PAGE_URL="https://taurusgaming208.github.io/Taurus-Gaming/index.html";
@@ -304,7 +319,7 @@ async function savePendingOnsiteBooking(){
  if(!pendingOnsiteBooking)throw new Error("Data booking tidak ditemukan. Isi formulir kembali.");
  const payload={...pendingOnsiteBooking};
  let result=await db.from("taurus_booking_requests").insert(payload).select("id").single();
- if(result.error&&/console_type.*column|column.*console_type/i.test(result.error.message||"")){
+ if(result.error&&/console_type/i.test(result.error.message||"")&&/column|schema cache|could not find/i.test(result.error.message||"")){
   const compatiblePayload={...payload};
   delete compatiblePayload.console_type;
   result=await db.from("taurus_booking_requests").insert(compatiblePayload).select("id").single();
@@ -331,8 +346,9 @@ Estimasi: ${money(b.estimated_price)}
 Unit: ${b.unit_id}
 
 Mohon konfirmasi ketersediaan dan booking saya. Terima kasih.`;
- // Simpan ke daftar booking bila skema database mendukung; kegagalan simpan tidak boleh menghalangi WhatsApp.
- savePendingOnsiteBooking().catch(error=>console.warn("Booking diteruskan lewat WhatsApp; penyimpanan database gagal:",error.message));
+ // Navigasi WhatsApp dilakukan langsung dari klik pelanggan; simpanan Supabase berjalan terpisah.
+ // Jadi error database atau schema cache tidak dapat menahan pelanggan di halaman ini.
+ savePendingOnsiteBooking().catch(error=>console.warn("WhatsApp tetap dibuka; penyimpanan booking ke Supabase gagal:",error.message));
  closeOnsiteChoice();
  $("onsiteName").value="";
  openWhatsAppMessage(message);
