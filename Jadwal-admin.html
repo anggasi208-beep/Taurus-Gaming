@@ -63,7 +63,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
 const WHATSAPP_NUMBER="6283113359440";
-const CUSTOMER_SITE_URL="https://taurusgaming208.github.io/Taurus-Gaming/Jadwal-admin.html";
+const CUSTOMER_MEMBER_CALLBACK="https://taurusgaming208.github.io/Taurus-Gaming/Jadwal-admin.html?member-confirmed=1";
 /* Admin memakai halaman lama index.html; halaman pelanggan ini tetap Jadwal-admin.html. */
 const ADMIN_PAGE_URL="https://taurusgaming208.github.io/Taurus-Gaming/index.html";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -126,10 +126,10 @@ async function submitMemberAuth(){
   if(authMode==="register"){
    const name=$("memberName").value.trim(),phone=$("memberPhone").value.trim();
    if(!name){authMessage("Masukkan nama member.");return}
-   const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:CUSTOMER_SITE_URL,data:{full_name:name,phone,account_type:"member"}}});
+   const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:CUSTOMER_MEMBER_CALLBACK,data:{full_name:name,phone,account_type:"member"}}});
    if(error)throw error;
    if(data.session&&data.user){memberSession=data.session;const saved=await saveMemberProfile(data.user,name,phone);updateMemberMenu();renderMemberDashboard();showPage("memberDashboardPage");authMessage(saved.ok?"Pendaftaran berhasil. Selamat datang!":"Akun berhasil dibuat, tetapi profil belum tersimpan: "+saved.message)}
-   else{authMessage("Pendaftaran berhasil dikirim. Buka email verifikasi dari Supabase. Setelah verifikasi, kamu akan diarahkan kembali ke website Taurus Gaming. Jika masih muncul 404, periksa URL Configuration Supabase.")}
+   else{authMessage("Pendaftaran berhasil dikirim. Periksa email untuk verifikasi. Setelah verifikasi, login untuk menyimpan dan melengkapi profil Member.")}
   }else{
    const {data,error}=await db.auth.signInWithPassword({email,password});
    if(error)throw error;
@@ -152,8 +152,8 @@ async function renderMemberDashboard(){
  $("memberSummary").innerHTML=`<strong>Nama:</strong> ${safe(name)}<br><strong>Email:</strong> ${safe(profile?.email||user.email||"")}<br><strong>WhatsApp:</strong> ${safe(phone)}<br><strong>Status:</strong> <span class="pill">MEMBER AKTIF</span>`;
 }
 async function memberLogout(){const {error}=await db.auth.signOut();if(error){alert("Logout gagal: "+error.message);return}memberSession=null;updateMemberMenu();toggleMenu(false);showPage("homePage");alert("Kamu berhasil logout dari akun member.")}
-db.auth.onAuthStateChange((event,session)=>{memberSession=session;updateMemberMenu();if(event==="SIGNED_IN"&&session?.user){setTimeout(()=>saveMemberProfile(session.user),0)}if(event==="SIGNED_OUT"&&$("memberDashboardPage")?.classList.contains("active"))showPage("homePage")});
-async function initializeMember(){const {data,error}=await db.auth.getSession();if(error)console.warn("Sesi member tidak dapat diperiksa:",error.message);memberSession=data?.session||null;updateMemberMenu();if(memberSession?.user)await saveMemberProfile(memberSession.user)}
+db.auth.onAuthStateChange((event,session)=>{memberSession=session;updateMemberMenu();if(event==="SIGNED_IN"&&session?.user){setTimeout(async()=>{await saveMemberProfile(session.user);const params=new URLSearchParams(location.search);if(params.get("member-confirmed")==="1"){history.replaceState({},document.title,location.pathname);renderMemberDashboard();showPage("memberDashboardPage");authMessage("Email Member berhasil diverifikasi. Selamat datang di dashboard Member Taurus Gaming.");}},0)}if(event==="SIGNED_OUT"&&$("memberDashboardPage")?.classList.contains("active"))showPage("homePage")});
+async function initializeMember(){const {data,error}=await db.auth.getSession();if(error)console.warn("Sesi member tidak dapat diperiksa:",error.message);memberSession=data?.session||null;updateMemberMenu();if(memberSession?.user){await saveMemberProfile(memberSession.user);const params=new URLSearchParams(location.search);if(params.get("member-confirmed")==="1"){history.replaceState({},document.title,location.pathname);renderMemberDashboard();showPage("memberDashboardPage");}}}
 ["pickupTime","returnTime","onsiteStart","onsiteEnd"].forEach(id=>{const el=$(id);el.addEventListener("input",()=>{let d=el.value.replace(/\D/g,"").slice(0,4);if(d.length>2)d=d.slice(0,2)+":"+d.slice(2);el.value=d;if(id.startsWith("onsite"))updateEstimate()});el.addEventListener("blur",()=>{if(el.value&&!valid24HourTime(el.value))alert("Gunakan format 24 jam HH:MM, contoh 09:30.")})});
 selectedDate=dateOffset(0);$("selectedDateText").textContent=formatDate(selectedDate);$("selectedDateText2").textContent=formatDate(selectedDate);
 (async()=>{await Promise.all([initializeMember(),loadPrices(),loadStoreStatus(),refreshSchedule()]);setupRealtime();setInterval(refreshSchedule,20000);setInterval(loadPrices,60000);if(document.visibilityState==="visible")loadSnacks()})();
