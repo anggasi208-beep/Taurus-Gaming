@@ -44,6 +44,14 @@ td,th{padding:9px 7px;border-bottom:1px solid #42506a;text-align:left;white-spac
 .booking-day-toggle button.active{background:var(--blue);border-color:#65cfff;box-shadow:0 0 0 2px #159bd155}
 .booking-date-label{text-align:center;color:#9fdfff;font-size:13px;font-weight:bold;margin:0 0 10px}
 .admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 16px}.admin-nav button{margin:0;min-height:68px;background:#263650;border:1px solid #52617a;line-height:1.35;white-space:normal}.admin-nav button:active{background:var(--blue)}.menu-page{display:none}.menu-page.active{display:block}.menu-back{display:flex;align-items:center;gap:8px;margin:0 0 12px}.menu-back button{margin:0}.menu-title{margin:4px 0 14px}.stats-custom{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats-custom.hidden{display:none!important}.watt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.watt-grid input{min-width:0;padding:9px}.bar-row{display:grid;grid-template-columns:75px 1fr 65px;gap:8px;align-items:center;margin:12px 0}.bar-track{height:18px;background:#34445f;border-radius:20px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#22c1dc);border-radius:20px;min-width:0}.menu-note{background:#263650;padding:11px;border-radius:9px;margin:8px 0}
+.chat-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.chat-tools button{margin:0;padding:9px 12px}
+.chat-emoji-panel{display:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:8px;background:#172338;border:1px solid #52617a;border-radius:9px;margin:6px 0}
+.chat-emoji-panel.show{display:grid}
+.chat-emoji-panel button{margin:0;padding:7px 2px;background:#34445f;font-size:19px}
+.chat-image{display:block;max-width:min(100%,260px);max-height:260px;object-fit:contain;border-radius:9px;margin-top:6px;border:1px solid #71819b}
+.chat-message-text{white-space:pre-wrap;overflow-wrap:anywhere}
+
 @media(min-width:600px){main{padding:18px}.unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
@@ -108,7 +116,16 @@ td,th{padding:9px 7px;border-bottom:1px solid #42506a;text-align:left;white-spac
 <button class="green full" onclick="addSchedule()">KUNCI JADWAL</button>
 <hr><h3>Mode Perbaikan Unit</h3><p class="small">Mode perbaikan berdiri sendiri, tidak mengikuti jadwal booking atau jam operasional. Status akan tetap DIPERBAIKI sampai admin menekan AKTIFKAN KEMBALI.</p><p class="small">Gunakan tombol JADIKAN UNIT PERBAIKAN pada kartu unit. Tidak ada batas durasi.</p>
 <p class="small">Jam booking online: 07.30–17.30.<br>Toleransi edit: maksimal 10 menit dari jam mulai awal.<br>Setelah lewat 10 menit, waktu booking terkunci.</p><hr><h3>Jadwal yang sudah dibooking</h3><div id="scheduleList" class="small">Pilih tanggal dan unit.</div></div>
-<div class="panel menu-page" id="menuChat"><div class="menu-back"><button class="gray" onclick="backToMenu()">← KEMBALI KE MENU</button></div><h2 class="menu-title">Live Chat Pelanggan</h2><p class="small">Pesan pelanggan masuk di sini. Balasan tersimpan di Supabase dan tampil di web pelanggan saat mereka membuka chat.</p><div id="chatConversationList">Memuat percakapan...</div><hr><div id="chatActiveTitle" class="small">Pilih percakapan untuk membalas.</div><div id="chatAdminMessages" class="menu-note" style="max-height:320px;overflow:auto">Belum ada percakapan dipilih.</div><label for="chatAdminReply">Balasan admin</label><input id="chatAdminReply" maxlength="2000" placeholder="Tulis balasan..." autocomplete="off"><button class="green full" onclick="sendAdminChatReply()">KIRIM BALASAN</button></div>
+<div class="panel menu-page" id="menuChat"><div class="menu-back"><button class="gray" onclick="backToMenu()">← KEMBALI KE MENU</button></div><h2 class="menu-title">Live Chat Pelanggan</h2><p class="small">Pesan pelanggan masuk di sini. Balasan tersimpan di Supabase dan tampil di web pelanggan saat mereka membuka chat.</p><div id="chatConversationList">Memuat percakapan...</div><hr><div id="chatActiveTitle" class="small">Pilih percakapan untuk membalas.</div><div id="chatAdminMessages" class="menu-note" style="max-height:320px;overflow:auto">Belum ada percakapan dipilih.</div><label for="chatAdminReply">Balasan admin</label>
+<div class="chat-tools">
+ <button type="button" class="gray" onclick="toggleChatEmojiPanel('adminChatEmojiPanel')">😊 EMOJI</button>
+ <button type="button" class="gray" onclick="document.getElementById('adminChatImageInput').click()">📷 KIRIM FOTO</button>
+ <input id="adminChatImageInput" type="file" accept="image/*" hidden onchange="sendAdminChatImage(this)">
+</div>
+<div id="adminChatEmojiPanel" class="chat-emoji-panel"><button type="button" onclick="insertChatEmoji('chatAdminReply','😀','adminChatEmojiPanel')">😀</button><button type="button" onclick="insertChatEmoji('chatAdminReply','😂','adminChatEmojiPanel')">😂</button><button type="button" onclick="insertChatEmoji('chatAdminReply','🥰','adminChatEmojiPanel')">🥰</button><button type="button" onclick="insertChatEmoji('chatAdminReply','😍','adminChatEmojiPanel')">😍</button><button type="button" onclick="insertChatEmoji('chatAdminReply','😊','adminChatEmojiPanel')">😊</button><button type="button" onclick="insertChatEmoji('chatAdminReply','😉','adminChatEmojiPanel')">😉</button><button type="button" onclick="insertChatEmoji('chatAdminReply','😎','adminChatEmojiPanel')">😎</button><button type="button" onclick="insertChatEmoji('chatAdminReply','😭','adminChatEmojiPanel')">😭</button><button type="button" onclick="insertChatEmoji('chatAdminReply','🙏','adminChatEmojiPanel')">🙏</button><button type="button" onclick="insertChatEmoji('chatAdminReply','👍','adminChatEmojiPanel')">👍</button><button type="button" onclick="insertChatEmoji('chatAdminReply','👎','adminChatEmojiPanel')">👎</button><button type="button" onclick="insertChatEmoji('chatAdminReply','❤️','adminChatEmojiPanel')">❤️</button><button type="button" onclick="insertChatEmoji('chatAdminReply','🔥','adminChatEmojiPanel')">🔥</button><button type="button" onclick="insertChatEmoji('chatAdminReply','🎮','adminChatEmojiPanel')">🎮</button><button type="button" onclick="insertChatEmoji('chatAdminReply','✨','adminChatEmojiPanel')">✨</button><button type="button" onclick="insertChatEmoji('chatAdminReply','💬','adminChatEmojiPanel')">💬</button></div>
+<input id="chatAdminReply" maxlength="2000" placeholder="Tulis balasan..." autocomplete="off">
+<button class="green full" onclick="sendAdminChatReply()">KIRIM BALASAN</button>
+<p id="adminChatUploadStatus" class="small" role="status"></p></div>
 <div class="panel menu-page" id="menuPayments"><div class="menu-back"><button class="gray" onclick="backToMenu()">← KEMBALI KE MENU</button></div><h2 class="menu-title">Pengaturan Rekening & E-Wallet</h2><p class="small">Atur informasi pembayaran yang akan tampil otomatis di web pelanggan. Data disimpan di Supabase.</p><label for="paymentProvider">Nama bank / e-wallet</label><input id="paymentProvider" maxlength="80" placeholder="Contoh: BCA / DANA / GoPay"><label for="paymentAccountNumber">Nomor rekening / akun</label><input id="paymentAccountNumber" maxlength="80" inputmode="text" placeholder="Masukkan nomor rekening atau akun"><label for="paymentAccountHolder">Nama pemilik rekening</label><input id="paymentAccountHolder" maxlength="100" placeholder="Nama sesuai rekening"><label for="paymentVisible">Tampilkan di web pelanggan?</label><select id="paymentVisible"><option value="true">TAMPILKAN</option><option value="false">SEMBUNYIKAN</option></select><button class="green full" onclick="savePaymentSettings()">SIMPAN PENGATURAN PEMBAYARAN</button><p id="paymentSettingsMessage" class="small" role="status"></p></div>
 
 <div class="panel menu-page" id="menuPrices"><div class="menu-back"><button class="gray" onclick="backToMenu()">← KEMBALI KE MENU</button></div><h2 class="menu-title">Kelola Harga PS</h2><p class="small">Perubahan berlaku untuk sesi baru.</p><h3>PS3</h3>
@@ -522,50 +539,74 @@ async function savePaymentSettings(){
 }
 
 function chatEscape(s){return escapeHTML(String(s??''))}
-async function loadChatConversations(){const root=$('chatConversationList');if(!root)return;const {data,error}=await db.rpc('taurus_chat_admin_list');if(error){root.textContent='Gagal memuat chat: '+error.message+'. Pastikan SQL Live Chat sudah dijalankan.';return}if(!data?.length){root.textContent='Belum ada pesan dari pelanggan.';return}root.innerHTML=data.map(c=>`<button class="full gray" style="text-align:left;margin:5px 0" onclick="openAdminChat('${c.id}')">${chatEscape(c.customer_name||'Pelanggan')} · ${c.unread_count||0} belum dibaca<br><span class="small">${chatEscape(c.last_message||'Belum ada pesan')}</span></button>`).join('');if(activeChatConversation)await loadAdminChatMessages()}
+function chatConversationPreview(s){const v=String(s??'');return v.startsWith('[[TAURUS_IMAGE]]')?'📷 Foto':chatEscape(v||'Belum ada pesan')}
+const CHAT_IMAGE_PREFIX='[[TAURUS_IMAGE]]';
+const CHAT_IMAGE_BUCKET='taurus-chat-images';
+function chatImageMarkup(body){
+ const value=String(body??'');
+ if(!value.startsWith(CHAT_IMAGE_PREFIX))return `<span class="chat-message-text">${chatEscape(value)}</span>`;
+ const url=value.slice(CHAT_IMAGE_PREFIX.length).trim();
+ const allowed=`${SUPABASE_URL}/storage/v1/object/public/${CHAT_IMAGE_BUCKET}/`;
+ if(!url.startsWith(allowed))return '<span class="small">Foto tidak dapat ditampilkan karena alamat tidak valid.</span>';
+ return `<a href="${chatEscape(url)}" target="_blank" rel="noopener"><img class="chat-image" src="${chatEscape(url)}" alt="Foto dari percakapan" loading="lazy"></a>`;
+}
+function toggleChatEmojiPanel(id){$(id)?.classList.toggle('show')}
+function insertChatEmoji(inputId,emoji,panelId){
+ const input=$(inputId);if(!input)return;
+ const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+ input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
+ const pos=start+emoji.length;input.focus();input.setSelectionRange(pos,pos);$(panelId)?.classList.remove('show');
+}
+async function compressChatImage(file){
+ if(!file||!file.type?.startsWith('image/'))throw new Error('Pilih file gambar yang valid.');
+ const MAX=950*1024;
+ let bitmap;
+ try{bitmap=await createImageBitmap(file)}catch(e){throw new Error('Foto tidak dapat dibuka oleh browser. Pilih foto JPG, PNG, atau WEBP.');}
+ let width=bitmap.width,height=bitmap.height;
+ if(!width||!height){bitmap.close?.();throw new Error('Ukuran foto tidak valid.');}
+ const canvas=document.createElement('canvas');
+ for(let resize=0;resize<9;resize++){
+  const scale=Math.min(1,1600/Math.max(width,height))*Math.pow(.82,resize);
+  canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  for(let quality=.84;quality>=.42;quality-=.07){
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+   if(blob&&blob.size<=MAX){bitmap.close?.();return blob;}
+  }
+ }
+ bitmap.close?.();throw new Error('Foto masih lebih dari 1 MB setelah dikompres. Coba pilih foto lain.');
+}
+async function uploadChatImage(file,sender){
+ const blob=await compressChatImage(file);
+ const random=window.crypto?.randomUUID?.()||Math.random().toString(36).slice(2);
+ const path=`${sender}/${Date.now()}_${random}.jpg`;
+ const {error}=await db.storage.from(CHAT_IMAGE_BUCKET).upload(path,blob,{contentType:'image/jpeg',cacheControl:'3600',upsert:false});
+ if(error)throw error;
+ const {data}=db.storage.from(CHAT_IMAGE_BUCKET).getPublicUrl(path);
+ if(!data?.publicUrl)throw new Error('URL foto tidak berhasil dibuat.');
+ return data.publicUrl;
+}
+async function loadChatConversations(){const root=$('chatConversationList');if(!root)return;const {data,error}=await db.rpc('taurus_chat_admin_list');if(error){root.textContent='Gagal memuat chat: '+error.message+'. Pastikan SQL Live Chat sudah dijalankan.';return}if(!data?.length){root.textContent='Belum ada pesan dari pelanggan.';return}root.innerHTML=data.map(c=>`<button class="full gray" style="text-align:left;margin:5px 0" onclick="openAdminChat('${c.id}')">${chatEscape(c.customer_name||'Pelanggan')} · ${c.unread_count||0} belum dibaca<br><span class="small">${chatConversationPreview(c.last_message)}</span></button>`).join('');if(activeChatConversation)await loadAdminChatMessages()}
 async function openAdminChat(id){activeChatConversation=id;$('chatActiveTitle').textContent='Percakapan pelanggan';await loadAdminChatMessages()}
-async function loadAdminChatMessages(){
- if(!activeChatConversation)return;
- const root=$('chatAdminMessages');
- if(!root)return;
- const {data,error}=await db.rpc('taurus_chat_admin_messages',{p_conversation_id:activeChatConversation});
- if(error){root.textContent='Gagal membaca pesan: '+error.message;return}
- // RPC SQL mengembalikan kolom sender dan body. Fallback menjaga kompatibilitas
- // jika project masih memakai versi RPC lama dengan sender_type dan message.
- root.innerHTML=(data||[]).map(m=>{
-  const sender=m.sender??m.sender_type??'customer';
-  const body=m.body??m.message??'';
-  const isAdmin=sender==='admin';
-  return `<div style="padding:8px;margin:6px 0;border-radius:10px;background:${isAdmin?'#174b68':'#34445f'};color:#fff;white-space:pre-wrap;overflow-wrap:anywhere"><strong>${isAdmin?'Admin':'Pelanggan'}</strong><br>${chatEscape(body)}<div class="small" style="opacity:.8;margin-top:4px">${new Date(m.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}</div></div>`;
- }).join('')||'Belum ada pesan.';
- root.scrollTop=root.scrollHeight;
-}
-async function sendAdminChatReply(){
-  const body = $('chatAdminReply').value.trim();
-
-  if(!activeChatConversation){
-    alert('Pilih percakapan terlebih dahulu.');
-    return;
-  }
-
-  if(!body) return;
-
-  const {error} = await db.rpc('taurus_chat_admin_reply',{
-    p_conversation_id: activeChatConversation,
-    p_message: body
-  });
-
-  if(error){
-    alert('Gagal mengirim balasan: ' + error.message);
-    return;
-  }
-
-  $('chatAdminReply').value = '';
-  await loadAdminChatMessages();
-  await loadChatConversations();
+async function loadAdminChatMessages(){if(!activeChatConversation)return;const root=$('chatAdminMessages');const {data,error}=await db.rpc('taurus_chat_admin_messages',{p_conversation_id:activeChatConversation});if(error){root.textContent='Gagal membaca pesan: '+error.message;return}root.innerHTML=(data||[]).map(m=>`<div style="padding:7px;margin:5px 0;border-radius:8px;background:${m.sender_type==='admin'?'#174b68':'#34445f'}"><strong>${m.sender_type==='admin'?'Admin':'Pelanggan'}</strong><br>${chatImageMarkup(m.message)}<div class="small">${new Date(m.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}</div></div>`).join('')||'Belum ada pesan.';root.scrollTop=root.scrollHeight}
+async function sendAdminChatReply(){const input=$('chatAdminReply'),body=input.value.trim();if(!activeChatConversation){alert('Pilih percakapan terlebih dahulu.');return}if(!body)return;const {error}=await db.rpc('taurus_chat_admin_reply',{p_conversation_id:activeChatConversation,p_body:body});if(error){alert('Gagal mengirim balasan: '+error.message);return}input.value='';await loadAdminChatMessages();await loadChatConversations()}
+async function sendAdminChatImage(input){
+ const file=input.files?.[0];if(!file)return;
+ const status=$('adminChatUploadStatus');
+ if(!activeChatConversation){alert('Pilih percakapan terlebih dahulu.');input.value='';return;}
+ status.textContent='Mengompres dan mengunggah foto...';input.disabled=true;
+ try{
+  const url=await uploadChatImage(file,'admin');
+  const {error}=await db.rpc('taurus_chat_admin_reply',{p_conversation_id:activeChatConversation,p_body:CHAT_IMAGE_PREFIX+url});
+  if(error)throw error;
+  status.textContent='Foto berhasil dikirim.';await loadAdminChatMessages();await loadChatConversations();
+ }catch(e){status.textContent='Foto gagal dikirim: '+(e.message||e);}
+ finally{input.disabled=false;input.value='';}
 }
 
-$("reportDate").value=indonesiaDate();syncBookingDate();attach24HourInput("scheduleStart");attach24HourInput("scheduleEnd");$("bookingDay").addEventListener("change",()=>{syncBookingDate();loadSchedules()});$("scheduleUnit").addEventListener("change",loadSchedules);$("electricPeriod").addEventListener("change",loadElectricReport);$("statsPeriod").addEventListener("change",()=>{const custom=$("statsPeriod").value==="custom";$("statsCustomRange").classList.toggle("hidden",!custom);$("applyStatsRange").classList.toggle("hidden",!custom);if(!custom)loadPlayStats()});setInterval(updateTimers,1000);window.addEventListener("online",resumeDashboard);document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeDashboard()});window.addEventListener("focus",resumeDashboard);
+
+$("reportDate").value=indonesiaDate();syncBookingDate();attach24HourInput("scheduleStart");attach24HourInput("scheduleEnd");$("bookingDay").addEventListener("change",()=>{syncBookingDate();loadSchedules()});$("scheduleUnit").addEventListener("change",loadSchedules);$("electricPeriod").addEventListener("change",loadElectricReport);$("statsPeriod").addEventListener("change",()=>{const custom=$("statsPeriod").value==="custom";$("statsCustomRange").classList.toggle("hidden",!custom);$("applyStatsRange").classList.toggle("hidden",!custom);if(!custom)loadPlayStats()});$('chatAdminReply')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendAdminChatReply()}});
+setInterval(updateTimers,1000);window.addEventListener("online",resumeDashboard);document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeDashboard()});window.addEventListener("focus",resumeDashboard);
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"&&session){recoveryPending=true;recoverySession=true;showReset()}});
 (async()=>{const {data,error}=await db.auth.getSession();if(recoveryPending){if(data.session)recoverySession=true;showReset();return}if(error){showLogin();$("loginMsg").textContent="Gagal memeriksa sesi: "+error.message;return}if(data.session)await checkAdmin(data.session.user.id);else showLogin()})();
 </script>
