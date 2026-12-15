@@ -8,7 +8,7 @@ on:
       - 'assets/logo-taurus-gaming.png'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -22,16 +22,14 @@ jobs:
         shell: bash
         run: |
           LOGO="assets/logo-taurus-gaming.png"
-
           if [ ! -s "$LOGO" ]; then
             echo "ERROR: Logo asli tidak ditemukan atau kosong!"
             exit 1
           fi
-
           file "$LOGO"
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -93,8 +91,8 @@ jobs:
                   applicationId 'com.taurusgaming.admin'
                   minSdk 23
                   targetSdk 35
-                  versionCode 5
-                  versionName '1.4'
+                  versionCode 6
+                  versionName '1.5'
               }
 
               compileOptions {
@@ -192,9 +190,7 @@ jobs:
 
           for density, size in sizes.items():
               canvas = Image.new(
-                  "RGBA",
-                  (size, size),
-                  (25, 0, 43, 255)
+                  "RGBA", (size, size), (25, 0, 43, 255)
               )
 
               icon = logo.copy()
@@ -205,7 +201,6 @@ jobs:
 
               x = (size - icon.width) // 2
               y = (size - icon.height) // 2
-
               canvas.alpha_composite(icon, (x, y))
 
               output = (
@@ -214,20 +209,16 @@ jobs:
               canvas.save(output, optimize=True)
 
           adaptive = Image.new(
-              "RGBA",
-              (432, 432),
-              (0, 0, 0, 0)
+              "RGBA", (432, 432), (0, 0, 0, 0)
           )
 
           foreground = logo.copy()
           foreground.thumbnail(
-              (260, 260),
-              Image.Resampling.LANCZOS
+              (260, 260), Image.Resampling.LANCZOS
           )
 
           x = (432 - foreground.width) // 2
           y = (432 - foreground.height) // 2
-
           adaptive.alpha_composite(foreground, (x, y))
 
           adaptive.save(
@@ -440,8 +431,7 @@ jobs:
 
                               if (userAgent != null) {
                                   request.addRequestHeader(
-                                      "User-Agent",
-                                      userAgent
+                                      "User-Agent", userAgent
                                   );
                               }
 
@@ -627,13 +617,33 @@ jobs:
           ls -lh "$APK"
           echo "APK file type:"
           file "$APK"
-          echo "Checking APK archive:"
           unzip -t "$APK" | tail -n 2
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TAURUS-GAMING-ADMIN-APK-v1.4
+          name: TAURUS-GAMING-ADMIN-APK-v1.5
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Prepare direct APK download
+        shell: bash
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk \
+            TAURUS-GAMING-ADMIN-v1.5.apk
+
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.5
+          name: TAURUS GAMING ADMIN v1.5
+          body: |
+            TAURUS GAMING ADMIN
+            APK resmi versi 1.5.
+            Unduh file APK dan instal langsung di Android.
+          files: TAURUS-GAMING-ADMIN-v1.5.apk
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
