@@ -540,7 +540,30 @@ async function loadAdminChatMessages(){
  }).join('')||'Belum ada pesan.';
  root.scrollTop=root.scrollHeight;
 }
-async function sendAdminChatReply(){const body=$('chatAdminReply').value.trim();if(!activeChatConversation){alert('Pilih percakapan terlebih dahulu.');return}if(!body)return;const {error}=await db.rpc('taurus_chat_admin_reply',{p_conversation_id:activeChatConversation,p_body:body});if(error){alert('Gagal mengirim balasan: '+error.message);return}$('chatAdminReply').value='';await loadAdminChatMessages();await loadChatConversations()}
+async function sendAdminChatReply(){
+  const body = $('chatAdminReply').value.trim();
+
+  if(!activeChatConversation){
+    alert('Pilih percakapan terlebih dahulu.');
+    return;
+  }
+
+  if(!body) return;
+
+  const {error} = await db.rpc('taurus_chat_admin_reply',{
+    p_conversation_id: activeChatConversation,
+    p_message: body
+  });
+
+  if(error){
+    alert('Gagal mengirim balasan: ' + error.message);
+    return;
+  }
+
+  $('chatAdminReply').value = '';
+  await loadAdminChatMessages();
+  await loadChatConversations();
+}
 
 $("reportDate").value=indonesiaDate();syncBookingDate();attach24HourInput("scheduleStart");attach24HourInput("scheduleEnd");$("bookingDay").addEventListener("change",()=>{syncBookingDate();loadSchedules()});$("scheduleUnit").addEventListener("change",loadSchedules);$("electricPeriod").addEventListener("change",loadElectricReport);$("statsPeriod").addEventListener("change",()=>{const custom=$("statsPeriod").value==="custom";$("statsCustomRange").classList.toggle("hidden",!custom);$("applyStatsRange").classList.toggle("hidden",!custom);if(!custom)loadPlayStats()});setInterval(updateTimers,1000);window.addEventListener("online",resumeDashboard);document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeDashboard()});window.addEventListener("focus",resumeDashboard);
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"&&session){recoveryPending=true;recoverySession=true;showReset()}});
