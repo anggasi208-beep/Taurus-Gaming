@@ -315,19 +315,41 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&$("onsiteChoiceModal")?.classList.contains("show"))closeOnsiteChoice();
 });
 async function savePendingOnsiteBooking(){
- if(pendingOnsiteSavedBooking)return pendingOnsiteSavedBooking;
- if(!pendingOnsiteBooking)throw new Error("Data booking tidak ditemukan. Isi formulir kembali.");
- const payload={...pendingOnsiteBooking};
- let result=await db.from("taurus_booking_requests").insert(payload).select("id").single();
- if(result.error&&/console_type/i.test(result.error.message||"")&&/column|schema cache|could not find/i.test(result.error.message||"")){
-  const compatiblePayload={...payload};
-  delete compatiblePayload.console_type;
-  result=await db.from("taurus_booking_requests").insert(compatiblePayload).select("id").single();
- }
- if(result.error)throw result.error;
- pendingOnsiteSavedBooking={id:result.data.id,...payload};
- refreshSchedule();
- return pendingOnsiteSavedBooking;
+  if(pendingOnsiteSavedBooking){
+    return pendingOnsiteSavedBooking;
+  }
+
+  if(!pendingOnsiteBooking){
+    throw new Error("Data booking tidak ditemukan. Isi formulir kembali.");
+  }
+
+  const b = pendingOnsiteBooking;
+
+  const {data, error} = await db.rpc(
+    "taurus_submit_onsite_booking",
+    {
+      p_unit_id: b.unit_id,
+      p_booking_date: b.booking_date,
+      p_start_time: b.start_time,
+      p_end_time: b.end_time,
+      p_customer_name: b.customer_name,
+      p_duration_minutes: b.duration_minutes,
+      p_estimated_price: b.estimated_price
+    }
+  );
+
+  if(error){
+    throw error;
+  }
+
+  pendingOnsiteSavedBooking = {
+    id: data,
+    ...b
+  };
+
+  refreshSchedule();
+
+  return pendingOnsiteSavedBooking;
 }
 function confirmOnsiteViaWA(){
  if(!pendingOnsiteBooking)return;
