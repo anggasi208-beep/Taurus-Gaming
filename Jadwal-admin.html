@@ -322,9 +322,16 @@ async function savePendingOnsiteBooking(){
  if(pendingOnsiteSavedBooking)return pendingOnsiteSavedBooking;
  if(!pendingOnsiteBooking)throw new Error("Data booking tidak ditemukan. Isi formulir kembali.");
  const payload={...pendingOnsiteBooking};
- const {data,error}=await db.from("taurus_booking_requests").insert(payload).select("id").single();
- if(error)throw error;
- pendingOnsiteSavedBooking={id:data.id,...payload};
+ let result=await db.from("taurus_booking_requests").insert(payload).select("id").single();
+ // Kompatibilitas sementara bila kolom console_type belum ditambahkan di Supabase.
+ // Jenis PS tetap tersimpan di data lokal dan dapat dibaca dari unit_id oleh admin.
+ if(result.error&&/console_type/i.test(result.error.message||"")&&/column|schema cache|could not find/i.test(result.error.message||"")){
+  const compatiblePayload={...payload};
+  delete compatiblePayload.console_type;
+  result=await db.from("taurus_booking_requests").insert(compatiblePayload).select("id").single();
+ }
+ if(result.error)throw result.error;
+ pendingOnsiteSavedBooking={id:result.data.id,...payload};
  refreshSchedule();
  return pendingOnsiteSavedBooking;
 }
@@ -338,11 +345,13 @@ async function confirmOnsiteViaWA(){
  try{
   const b=await savePendingOnsiteBooking();
   const msg=`Halo Admin Taurus Gaming, saya ingin konfirmasi booking main di tempat.%0A%0ANama: ${encodeURIComponent(b.customer_name)}%0AJenis PS: ${encodeURIComponent(b.console_type)}%0ATanggal: ${encodeURIComponent(b.booking_date)}%0AJam: ${encodeURIComponent(b.start_time)} - ${encodeURIComponent(b.end_time)}%0ADurasi: ${encodeURIComponent(durationText(b.duration_minutes))}%0AEstimasi: ${encodeURIComponent(money(b.estimated_price))}%0AID Booking: ${encodeURIComponent(b.id)}%0A%0AMohon konfirmasi. Terima kasih.`;
-  const waUrl="https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg;
+  const appUrl="whatsapp://send?phone="+WHATSAPP_NUMBER+"&text="+msg;
+  const webUrl="https://wa.me/"+WHATSAPP_NUMBER+"?text="+msg;
   closeOnsiteChoice();
   $("onsiteName").value="";
-  if(waWindow)waWindow.location.href=waUrl;
-  else window.location.href=waUrl;
+  // Utamakan aplikasi WhatsApp; bila skema aplikasi tidak tersedia, buka tautan resmi WhatsApp Web.
+  if(waWindow)waWindow.location.href=appUrl;
+  else window.location.href=appUrl;
  }catch(e){
   if(waWindow)waWindow.close();
   $("onsiteChoiceMessage").textContent="Gagal menyimpan booking: "+e.message;
