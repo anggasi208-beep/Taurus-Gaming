@@ -127,7 +127,6 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
  <button class="menu-item" onclick="menuGo('homePage')"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> Kembali ke Halaman Booking</button>
 </aside>
 <main>
-<div id="customerChatResume" class="payment-card hidden"><strong>💬 Kamu masih punya Live Chat aktif.</strong><p class="small muted">Lanjutkan percakapan dengan admin sebelum sesi berakhir.</p><button class="cta" style="margin-bottom:0" onclick="resumeCustomerChat()">LANJUTKAN LIVE CHAT</button></div>
 <div id="storeClosedNotice" class="notice hidden"><strong>ADMIN TAURUS GAMING SEDANG OFFLINE</strong><span class="notice-message">SILAHKAN DATANG LANGSUNG KE TAURUS GAMING JIKA BOOKINGANMU SLOW RESPON</span></div>
 <section id="homePage" class="page active">
  <div class="page-heading"><h2>Selamat Datang di Taurus Gaming</h2></div><div class="intro-copy"><span>Ini web buat lihat jadwal kosong dan bisa booking lewat sini juga,</span><span>jadi gak perlu nunggu lama dilokasi kalo mau main..</span></div>
@@ -145,7 +144,8 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 </section>
 <section id="pricePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>💰 DAFTAR HARGA MAIN PS TAURUS GAMING</h2><p>Harga mengikuti pengaturan terbaru dari Admin Taurus Gaming.</p></div><div id="customerPriceList" class="data-list price-list-compact"><div class="empty-state">Memuat daftar harga...</div></div><p class="button-note">Tarif tambahan dihitung sesuai durasi bermain. Harga akan diperbarui otomatis jika Admin mengubahnya.</p><button class="cta" onclick="showPage('choicePage')">Lanjut Booking</button></section>
 <section id="schedulePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>▦ Info Ketersediaan PS</h2></div><div class="panel day-panel"><div class="day-buttons"><button class="day-btn" id="todayBtn2" onclick="chooseDay(0)">HARI INI</button><button class="day-btn" id="tomorrowBtn2" onclick="chooseDay(1)">BESOK</button><button class="day-btn" id="dayAfterBtn2" onclick="chooseDay(2)">LUSA</button></div><div class="date-caption" id="selectedDateText2"></div></div><div id="ps3Section2" class="hidden"><h3 class="section-title">JADWAL PS3</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> PS3</div><div id="ps3Grid2" class="unit-grid"></div></div></section></div><div id="ps4Section2" class="hidden"><h3 class="section-title">JADWAL PS4</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> PS4</div><div id="ps4Grid2" class="unit-grid"></div></div></section></div><button class="cta" onclick="showPage('choicePage')">Lanjut Booking</button></section>
-<section id="choicePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali</button></div><div class="page-heading"><h2>▣ Pilih Jenis Booking</h2><p>Pilih layanan yang sesuai dengan kebutuhanmu.</p></div><a href="#" class="choice-card" onclick="showPage('onsitePage');return false"><span class="choice-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span><span class="choice-text">Booking buat main PS di Taurus</span><span class="choice-arrow">›</span></a><a href="#" class="choice-card" onclick="showPage('rentalPage');return false"><span class="choice-icon">🚚</span><span class="choice-text">Sewa PS dan main di rumah</span><span class="choice-arrow">›</span></a></section>
+<section id="choicePage" class="page">
+<div id="customerChatResume" class="payment-card hidden"><strong>💬 Lihat Riwayat Pesananmu</strong><p class="small muted">Buka kembali pesanan dan percakapan dengan admin selama sesi booking masih aktif.</p><button class="cta" style="margin-bottom:0" onclick="resumeCustomerChat()">LIHAT RIWAYAT PESANANMU</button></div><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali</button></div><div class="page-heading"><h2>▣ Pilih Jenis Booking</h2><p>Pilih layanan yang sesuai dengan kebutuhanmu.</p></div><a href="#" class="choice-card" onclick="showPage('onsitePage');return false"><span class="choice-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span><span class="choice-text">Booking buat main PS di Taurus</span><span class="choice-arrow">›</span></a><a href="#" class="choice-card" onclick="showPage('rentalPage');return false"><span class="choice-icon">🚚</span><span class="choice-text">Sewa PS dan main di rumah</span><span class="choice-arrow">›</span></a></section>
 <section id="onsitePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('choicePage')">‹ Kembali</button></div><div class="page-heading"><h2><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> Booking Main PS di Tempat</h2><p>Isi data booking sesuai rencana bermain kamu.</p></div><section class="payment-card" id="customerPaymentCard">
 <h3>💳 Informasi Pembayaran DP</h3>
 <div id="customerPaymentInfo" class="small muted">Memuat informasi rekening/e-wallet...</div>
@@ -406,18 +406,24 @@ async function confirmOnsiteViaWeb(){
   if(button)button.disabled=false;
  }
 }
+function clearSavedCustomerChat(){
+ localStorage.removeItem(CUSTOMER_CHAT_TOKEN_KEY);
+ localStorage.removeItem(CUSTOMER_CHAT_ACTIVITY_KEY);
+ localStorage.removeItem(CUSTOMER_CHAT_NAME_KEY);
+ customerChatToken=null;
+ customerChatName="Pelanggan";
+}
 function getSavedCustomerChat(){
  const token=localStorage.getItem(CUSTOMER_CHAT_TOKEN_KEY);
- const last=Number(localStorage.getItem(CUSTOMER_CHAT_ACTIVITY_KEY)||0);
+ const startedAt=Number(localStorage.getItem(CUSTOMER_CHAT_ACTIVITY_KEY)||0);
  const name=localStorage.getItem(CUSTOMER_CHAT_NAME_KEY)||"Pelanggan";
  if(!token)return null;
- if(!last||Date.now()-last>60*60*1000){
-  localStorage.removeItem(CUSTOMER_CHAT_TOKEN_KEY);
-  localStorage.removeItem(CUSTOMER_CHAT_ACTIVITY_KEY);
-  localStorage.removeItem(CUSTOMER_CHAT_NAME_KEY);
+ // Batas satu jam dihitung sejak booking web dibuat, bukan diperpanjang oleh polling/chat.
+ if(!startedAt||Date.now()-startedAt>=60*60*1000){
+  clearSavedCustomerChat();
   return null;
  }
- return {token,last,name};
+ return {token,startedAt,name};
 }
 function updateCustomerChatResume(){
  const el=$("customerChatResume");
@@ -481,36 +487,39 @@ async function loadCustomerChatMessages(){
  const root=$('customerChatMessages'),status=$('customerChatStatus');
  if(!root||!status)return;
  const saved=getSavedCustomerChat();
- if(!customerChatToken&&saved){customerChatToken=saved.token;customerChatName=saved.name||'Pelanggan';}
- if(!customerChatToken){status.textContent='Sesi chat sudah berakhir atau belum dimulai. Ajukan booking via web kembali untuk memulai chat baru.';root.textContent='Tidak ada sesi chat aktif.';return;}
+ if(!saved){customerChatToken=null;updateCustomerChatResume();status.textContent='Sesi booking sudah berakhir (maksimal 1 jam). Silakan ajukan booking web kembali jika ingin memulai sesi baru.';root.textContent='Sesi chat berakhir.';return;}
+ customerChatToken=saved.token;customerChatName=saved.name||'Pelanggan';
  const {data,error}=await db.rpc('taurus_chat_read_customer',{p_token:customerChatToken});
  if(error){status.textContent='Chat belum dapat dimuat: '+error.message;return;}
  if(!data?.length){
-  localStorage.removeItem(CUSTOMER_CHAT_TOKEN_KEY);localStorage.removeItem(CUSTOMER_CHAT_ACTIVITY_KEY);localStorage.removeItem(CUSTOMER_CHAT_NAME_KEY);customerChatToken=null;updateCustomerChatResume();
+  clearSavedCustomerChat();updateCustomerChatResume();
   status.textContent='Sesi chat sudah berakhir atau tidak ditemukan. Ajukan booking via web untuk memulai chat baru.';root.textContent='Sesi chat berakhir.';return;
  }
- localStorage.setItem(CUSTOMER_CHAT_ACTIVITY_KEY,String(Date.now()));
- status.textContent='Chat aktif. Pesan dan balasan admin tersimpan selama sesi berlangsung.';
+ status.textContent='Chat aktif. Sesi booking berlaku maksimal 1 jam sejak pengajuan booking web.';
  root.innerHTML=(data||[]).map(m=>{const sender=m.sender==='admin'?'admin':'customer',label=sender==='admin'?'Admin':'Kamu';return `<div class="chat-bubble ${sender}"><strong>${label}</strong><br>${chatImageMarkup(m.body)}<div class="chat-time">${new Date(m.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}</div></div>`;}).join('')||'<div class="empty-state">Pesan booking terkirim. Tunggu balasan admin di sini.</div>';
  root.scrollTop=root.scrollHeight;
 }
 async function sendCustomerChatMessage(){
  const input=$('customerChatInput'),body=input.value.trim();if(!body)return;
- if(!customerChatToken){alert('Sesi chat tidak tersedia. Ajukan booking via web kembali.');return;}
+ const activeSession=getSavedCustomerChat();
+ if(!activeSession){customerChatToken=null;updateCustomerChatResume();alert('Sesi booking sudah berakhir. Ajukan booking web kembali untuk memulai sesi baru.');return;}
+ customerChatToken=activeSession.token;
  const button=document.querySelector('.chat-compose button');button.disabled=true;
- try{const {error}=await db.rpc('taurus_chat_send_customer',{p_token:customerChatToken,p_name:customerChatName,p_body:body});if(error)throw error;input.value='';localStorage.setItem(CUSTOMER_CHAT_ACTIVITY_KEY,String(Date.now()));updateCustomerChatResume();await loadCustomerChatMessages();}
+ try{const {error}=await db.rpc('taurus_chat_send_customer',{p_token:customerChatToken,p_name:customerChatName,p_body:body});if(error)throw error;input.value='';updateCustomerChatResume();await loadCustomerChatMessages();}
  catch(e){alert('Pesan belum terkirim: '+e.message)}finally{button.disabled=false;}
 }
 async function sendCustomerChatImage(input){
  const file=input.files?.[0];if(!file)return;
  const status=$('customerChatUploadStatus');
- if(!customerChatToken){alert('Sesi chat tidak tersedia. Ajukan booking via web kembali.');input.value='';return;}
+ const activeSession=getSavedCustomerChat();
+ if(!activeSession){customerChatToken=null;updateCustomerChatResume();alert('Sesi booking sudah berakhir. Ajukan booking web kembali untuk memulai sesi baru.');input.value='';return;}
+ customerChatToken=activeSession.token;
  status.textContent='Mengompres dan mengunggah foto...';input.disabled=true;
  try{
   const url=await uploadChatImage(file,'customer');
   const {error}=await db.rpc('taurus_chat_send_customer',{p_token:customerChatToken,p_name:customerChatName,p_body:CHAT_IMAGE_PREFIX+url});
   if(error)throw error;
-  localStorage.setItem(CUSTOMER_CHAT_ACTIVITY_KEY,String(Date.now()));updateCustomerChatResume();status.textContent='Foto berhasil dikirim.';await loadCustomerChatMessages();
+  updateCustomerChatResume();status.textContent='Foto berhasil dikirim.';await loadCustomerChatMessages();
  }catch(e){status.textContent='Foto gagal dikirim: '+(e.message||e);}
  finally{input.disabled=false;input.value='';}
 }
