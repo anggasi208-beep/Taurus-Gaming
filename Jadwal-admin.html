@@ -321,17 +321,21 @@ document.addEventListener("keydown",event=>{
 async function savePendingOnsiteBooking(){
  if(pendingOnsiteSavedBooking)return pendingOnsiteSavedBooking;
  if(!pendingOnsiteBooking)throw new Error("Data booking tidak ditemukan. Isi formulir kembali.");
- const payload={...pendingOnsiteBooking};
- let result=await db.from("taurus_booking_requests").insert(payload).select("id").single();
- // Kompatibilitas sementara bila kolom console_type belum ditambahkan di Supabase.
- // Jenis PS tetap tersimpan di data lokal dan dapat dibaca dari unit_id oleh admin.
- if(result.error&&/console_type/i.test(result.error.message||"")&&/column|schema cache|could not find/i.test(result.error.message||"")){
-  const compatiblePayload={...payload};
-  delete compatiblePayload.console_type;
-  result=await db.from("taurus_booking_requests").insert(compatiblePayload).select("id").single();
- }
- if(result.error)throw result.error;
- pendingOnsiteSavedBooking={id:result.data.id,...payload};
+ const b={...pendingOnsiteBooking};
+ const {data,error}=await db.rpc("taurus_customer_create_booking",{
+  p_customer_name:b.customer_name,
+  p_booking_date:b.booking_date,
+  p_unit_id:Number(b.unit_id),
+  p_console_type:String(b.console_type||"").toUpperCase(),
+  p_start_time:String(b.start_time).length===5?b.start_time+":00":b.start_time,
+  p_end_time:String(b.end_time).length===5?b.end_time+":00":b.end_time,
+  p_duration_minutes:Number(b.duration_minutes),
+  p_estimated_price:Number(b.estimated_price)
+ });
+ if(error)throw error;
+ const bookingId=typeof data==="number"?data:Number(data);
+ if(!Number.isFinite(bookingId)||bookingId<=0)throw new Error("Booking belum mendapat ID dari Supabase.");
+ pendingOnsiteSavedBooking={id:bookingId,...b};
  refreshSchedule();
  return pendingOnsiteSavedBooking;
 }
@@ -368,9 +372,22 @@ async function confirmOnsiteViaWeb(){
  const button=$("onsiteChoiceModal").querySelector(".choice-card.web");
  if(button?.disabled)return;
  if(button)button.disabled=true;
- $("onsiteChoiceMessage").textContent="Menyimpan booking dan menyiapkan chat...";
+ const messageBox=$("onsiteChoiceMessage");
+ messageBox.textContent="Menyimpan booking...";
+
+ // Tahap 1: simpan booking melalui RPC SECURITY DEFINER.
+ // Dipisahkan dari proses chat agar sumber error tidak tertukar.
+ let b;
  try{
-  const b=await savePendingOnsiteBooking();
+  b=await savePendingOnsiteBooking();
+ }catch(e){
+  messageBox.textContent="Gagal menyimpan booking: "+(e?.message||String(e));
+  if(button)button.disabled=false;
+  return;
+ }
+
+ // Tahap 2: buat sesi dan kirim pesan awal chat.
+ try{
   if(!pendingCustomerChatToken)pendingCustomerChatToken=makeCustomerChatToken();
   customerChatToken=pendingCustomerChatToken;
   customerChatName=b.customer_name;
@@ -385,7 +402,7 @@ async function confirmOnsiteViaWeb(){
   $("onsiteName").value="";
   showPage("chatPage");
  }catch(e){
-  $("onsiteChoiceMessage").textContent="Belum bisa membuka chat: "+e.message;
+  messageBox.textContent="Booking berhasil tersimpan (ID "+b.id+"), tetapi chat gagal dibuka: "+(e?.message||String(e));
   if(button)button.disabled=false;
  }
 }
