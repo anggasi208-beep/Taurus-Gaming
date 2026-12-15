@@ -133,11 +133,12 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
  <section class="panel day-panel"><h3 class="panel-title">▦ JADWAL PS YANG KOSONG</h3><div class="day-buttons"><button class="day-btn active" id="todayBtn" onclick="chooseDay(0)">HARI INI</button><button class="day-btn" id="tomorrowBtn" onclick="chooseDay(1)">BESOK</button><button class="day-btn" id="dayAfterBtn" onclick="chooseDay(2)">LUSA</button></div><div class="date-caption" id="selectedDateText">Memuat tanggal...</div></section>
  <div id="ps3Section" class="hidden"><h3 class="section-title">JADWAL PS3</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span>PS3</div><div id="ps3Grid" class="unit-grid"></div></div></section></div>
  <div id="ps4Section" class="hidden"><h3 class="section-title">JADWAL PS4</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span>PS4</div><div id="ps4Grid" class="unit-grid"></div></div></section></div>
- <div id="customerChatResume" class="payment-card hidden"><strong>💬 Lanjutkan Chat / Riwayat Pesanan</strong><p class="small muted">Buka kembali pesanan dan percakapan dengan admin selama sesi booking masih aktif.</p><button class="cta" style="margin-bottom:0" onclick="resumeCustomerChat()">LANJUTKAN CHAT / RIWAYAT PESANAN</button></div>
- <button class="cta schedule-booking-cta" onclick="showPage('pricePage')">Klik Disini untuk Lanjut Booking Online</button>
- <nav class="nav-grid">
+ <div id="customerChatResume" class="payment-card hidden"><strong>💬 Lanjutkan Chat / Riwayat Pesananmu dengan admin</strong><p class="small muted">Buka kembali pesanan dan percakapanmu dengan admin (riwayat masih akan tersimpan sampai 1 jam sejak booking terakhirmu).</p><button class="cta" style="margin-bottom:0" onclick="resumeCustomerChat()">LANJUTKAN CHAT / RIWAYAT PESANANMU</button></div>
+ <button class="cta schedule-booking-cta" onclick="showPage('pricePage')">Klik Disini untuk Booking Online</button>
+ <button id="homeMoreMenuToggle" class="cta schedule-booking-cta" type="button" aria-expanded="false" onclick="toggleHomeMoreMenu()">Klik ini untuk lihat menu Taurus Gaming yang lainnya</button>
+ <nav id="homeMoreMenu" class="nav-grid hidden">
   <a class="nav-tile" href="#keluhan" onclick="showPage('complaintPage');return false"><span class="ico">📝</span><span class="nav-copy">Sampaikan <strong>Keluhan Pelanggan</strong> langsung ke admin</span><span class="nav-arrow">›</span></a>
- <a class="nav-tile" href="#turnamen" onclick="showPage('tournamentPage');return false"><span class="ico">🏆</span><span class="nav-copy">Klik ini kalau mau tahu <strong>info turnamen PS Taurus</strong></span><span class="nav-arrow">›</span></a>
+  <a class="nav-tile" href="#turnamen" onclick="showPage('tournamentPage');return false"><span class="ico">🏆</span><span class="nav-copy">Klik ini kalau mau tahu <strong>info turnamen PS Taurus</strong></span><span class="nav-arrow">›</span></a>
   <a class="nav-tile" href="#jajan" onclick="showPage('snackPage');return false"><span class="ico">🥤</span><span class="nav-copy">Klik ini kalau mau tahu <strong>daftar menu jajan Taurus</strong></span><span class="nav-arrow">›</span></a>
   <a class="nav-tile" href="#aturan" onclick="showPage('rulesPage');return false"><span class="ico">📋</span><span class="nav-copy">Klik ini kalau mau tahu <strong>aturan main game di Taurus Gaming</strong></span><span class="nav-arrow">›</span></a>
   <a class="nav-tile" href="https://maps.google.com/?q=KP+Salakopi+Haurwangi+Cianjur" target="_blank" rel="noopener"><span class="ico">📍</span><span class="nav-copy">Klik ini kalau mau tahu <strong>lokasi/alamat Taurus Gaming</strong></span><span class="nav-arrow">›</span></a>
@@ -192,7 +193,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 <p class="button-note">Riwayat chat dapat dilanjutkan dari perangkat dan browser yang sama maksimal 1 jam sejak booking web diajukan.</p>
 </div>
 </section>
-<div class="footer">TAURUS GAMING • Rental PlayStation • Main Game Favoritmu di Sini!<br>KP. Salakopi RT.03 RW.12, Desa/Kec. Haurwangi, Cianjur</div>
+<div class="footer">TAURUS GAMING • Rental PlayStation • Main Game Favoritmu di Sini!<br>KP. Salakopi RT.03 RW.12, Desa/Kec. Haurwangi, Cianjur<br>#Gumilar</div>
 </main>
 <div id="onsiteChoiceModal" class="duration-modal" hidden role="dialog" aria-modal="true" aria-labelledby="onsiteChoiceTitle" aria-hidden="true" onclick="if(event.target===this)closeOnsiteChoice()">
  <div class="booking-choice-box" role="document">
@@ -214,7 +215,8 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
  </div>
 </div>
 <script>
-"use strict";
+"u
+ se strict";
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
 const WHATSAPP_NUMBER="6283113359440";
@@ -232,6 +234,14 @@ let customerPaymentSettings=null;
 
 const DEFAULT_PRICES={PS3:{60:5000,180:14000,240:4500},PS4:{60:8000,120:15000,180:22000,240:7500}};
 function toggleMenu(open){$("sideMenu").classList.toggle("open",open);$("menuBackdrop").classList.toggle("open",open);document.body.style.overflow=open?"hidden":""}
+function toggleHomeMoreMenu(){
+ const menu=$("homeMoreMenu"),button=$("homeMoreMenuToggle");
+ if(!menu||!button)return;
+ const opening=menu.classList.contains("hidden");
+ menu.classList.toggle("hidden",!opening);
+ button.setAttribute("aria-expanded",String(opening));
+ button.textContent=opening?"Tutup menu Taurus Gaming":"Klik ini untuk lihat menu Taurus Gaming yang lainnya";
+}
 function menuGo(id){toggleMenu(false);showPage(id)}
 function openAdminPage(){toggleMenu(false);window.location.href=ADMIN_PAGE_URL}
 function jakartaParts(date=new Date()){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);const out={};parts.forEach(p=>out[p.type]=p.value);return out}
