@@ -133,9 +133,11 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
  <section class="panel day-panel"><h3 class="panel-title">▦ JADWAL PS YANG KOSONG</h3><div class="day-buttons"><button class="day-btn active" id="todayBtn" onclick="chooseDay(0)">HARI INI</button><button class="day-btn" id="tomorrowBtn" onclick="chooseDay(1)">BESOK</button><button class="day-btn" id="dayAfterBtn" onclick="chooseDay(2)">LUSA</button></div><div class="date-caption" id="selectedDateText">Memuat tanggal...</div></section>
  <div id="ps3Section" class="hidden"><h3 class="section-title">JADWAL PS3</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span>PS3</div><div id="ps3Grid" class="unit-grid"></div></div></section></div>
  <div id="ps4Section" class="hidden"><h3 class="section-title">JADWAL PS4</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><span class="console-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span>PS4</div><div id="ps4Grid" class="unit-grid"></div></div></section></div>
+ <div id="customerChatResume" class="payment-card hidden"><strong>💬 Lanjutkan Chat / Riwayat Pesanan</strong><p class="small muted">Buka kembali pesanan dan percakapan dengan admin selama sesi booking masih aktif.</p><button class="cta" style="margin-bottom:0" onclick="resumeCustomerChat()">LANJUTKAN CHAT / RIWAYAT PESANAN</button></div>
  <button class="cta schedule-booking-cta" onclick="showPage('pricePage')">Klik Disini untuk Lanjut Booking Online</button>
  <nav class="nav-grid">
-  <a class="nav-tile" href="#turnamen" onclick="showPage('tournamentPage');return false"><span class="ico">🏆</span><span class="nav-copy">Klik ini kalau mau tahu <strong>info turnamen PS Taurus</strong></span><span class="nav-arrow">›</span></a>
+  <a class="nav-tile" href="#keluhan" onclick="showPage('complaintPage');return false"><span class="ico">📝</span><span class="nav-copy">Sampaikan <strong>Keluhan Pelanggan</strong> langsung ke admin</span><span class="nav-arrow">›</span></a>
+ <a class="nav-tile" href="#turnamen" onclick="showPage('tournamentPage');return false"><span class="ico">🏆</span><span class="nav-copy">Klik ini kalau mau tahu <strong>info turnamen PS Taurus</strong></span><span class="nav-arrow">›</span></a>
   <a class="nav-tile" href="#jajan" onclick="showPage('snackPage');return false"><span class="ico">🥤</span><span class="nav-copy">Klik ini kalau mau tahu <strong>daftar menu jajan Taurus</strong></span><span class="nav-arrow">›</span></a>
   <a class="nav-tile" href="#aturan" onclick="showPage('rulesPage');return false"><span class="ico">📋</span><span class="nav-copy">Klik ini kalau mau tahu <strong>aturan main game di Taurus Gaming</strong></span><span class="nav-arrow">›</span></a>
   <a class="nav-tile" href="https://maps.google.com/?q=KP+Salakopi+Haurwangi+Cianjur" target="_blank" rel="noopener"><span class="ico">📍</span><span class="nav-copy">Klik ini kalau mau tahu <strong>lokasi/alamat Taurus Gaming</strong></span><span class="nav-arrow">›</span></a>
@@ -145,7 +147,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 <section id="pricePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>💰 DAFTAR HARGA MAIN PS TAURUS GAMING</h2><p>Harga mengikuti pengaturan terbaru dari Admin Taurus Gaming.</p></div><div id="customerPriceList" class="data-list price-list-compact"><div class="empty-state">Memuat daftar harga...</div></div><p class="button-note">Tarif tambahan dihitung sesuai durasi bermain. Harga akan diperbarui otomatis jika Admin mengubahnya.</p><button class="cta" onclick="showPage('choicePage')">Lanjut Booking</button></section>
 <section id="schedulePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>▦ Info Ketersediaan PS</h2></div><div class="panel day-panel"><div class="day-buttons"><button class="day-btn" id="todayBtn2" onclick="chooseDay(0)">HARI INI</button><button class="day-btn" id="tomorrowBtn2" onclick="chooseDay(1)">BESOK</button><button class="day-btn" id="dayAfterBtn2" onclick="chooseDay(2)">LUSA</button></div><div class="date-caption" id="selectedDateText2"></div></div><div id="ps3Section2" class="hidden"><h3 class="section-title">JADWAL PS3</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> PS3</div><div id="ps3Grid2" class="unit-grid"></div></div></section></div><div id="ps4Section2" class="hidden"><h3 class="section-title">JADWAL PS4</h3><section class="schedule-type"><div class="type-layout"><div class="type-label"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> PS4</div><div id="ps4Grid2" class="unit-grid"></div></div></section></div><button class="cta" onclick="showPage('choicePage')">Lanjut Booking</button></section>
 <section id="choicePage" class="page">
-<div id="customerChatResume" class="payment-card hidden"><strong>💬 Lihat Riwayat Pesananmu</strong><p class="small muted">Buka kembali pesanan dan percakapan dengan admin selama sesi booking masih aktif.</p><button class="cta" style="margin-bottom:0" onclick="resumeCustomerChat()">LIHAT RIWAYAT PESANANMU</button></div><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali</button></div><div class="page-heading"><h2>▣ Pilih Jenis Booking</h2><p>Pilih layanan yang sesuai dengan kebutuhanmu.</p></div><a href="#" class="choice-card" onclick="showPage('onsitePage');return false"><span class="choice-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span><span class="choice-text">Booking buat main PS di Taurus</span><span class="choice-arrow">›</span></a><a href="#" class="choice-card" onclick="showPage('rentalPage');return false"><span class="choice-icon">🚚</span><span class="choice-text">Sewa PS dan main di rumah</span><span class="choice-arrow">›</span></a></section>
+<div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali</button></div><div class="page-heading"><h2>▣ Pilih Jenis Booking</h2><p>Pilih layanan yang sesuai dengan kebutuhanmu.</p></div><a href="#" class="choice-card" onclick="showPage('onsitePage');return false"><span class="choice-icon"><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg></span><span class="choice-text">Booking buat main PS di Taurus</span><span class="choice-arrow">›</span></a><a href="#" class="choice-card" onclick="showPage('rentalPage');return false"><span class="choice-icon">🚚</span><span class="choice-text">Sewa PS dan main di rumah</span><span class="choice-arrow">›</span></a></section>
 <section id="onsitePage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('choicePage')">‹ Kembali</button></div><div class="page-heading"><h2><svg class="controller-svg" viewBox="0 0 160 100" role="img" aria-label="Gambar stik controller"><use href="#taurus-controller"></use></svg> Booking Main PS di Tempat</h2><p>Isi data booking sesuai rencana bermain kamu.</p></div><section class="payment-card" id="customerPaymentCard">
 <h3>💳 Informasi Pembayaran DP</h3>
 <div id="customerPaymentInfo" class="small muted">Memuat informasi rekening/e-wallet...</div>
@@ -157,6 +159,17 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 <section id="rulesPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>📋 Aturan Main Game di Taurus Gaming</h2></div><div class="info-unavailable">Patuhi arahan admin dan jaga fasilitas Taurus Gaming. Untuk pertanyaan lebih lanjut, hubungi WhatsApp admin.</div></section>
 <section id="memberAuthPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>👤 Member Taurus Gaming</h2><p>Daftar atau masuk untuk mengakses dashboard member.</p></div><section class="panel auth-card"><div class="auth-tabs"><button id="loginTab" class="auth-tab active" onclick="setAuthMode('login')">LOGIN</button><button id="registerTab" class="auth-tab" onclick="setAuthMode('register')">DAFTAR</button></div><div id="registerNameField" class="field hidden"><label for="memberName">Nama Member *</label><input id="memberName" maxlength="80" autocomplete="name" placeholder="Nama kamu"></div><div id="registerPhoneField" class="field hidden"><label for="memberPhone">Nomor WhatsApp (opsional)</label><input id="memberPhone" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></div><div class="field"><label for="memberEmail">Email *</label><input id="memberEmail" type="email" autocomplete="email" placeholder="Email aktif"></div><div class="field"><label for="memberPassword">Password *</label><input id="memberPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Minimal 8 karakter"></div><button id="memberAuthSubmit" class="cta" onclick="submitMemberAuth()">MASUK</button><div id="memberAuthMessage" class="auth-message hidden" role="status"></div><p class="button-note">Akun member hanya untuk fitur pelanggan. Akun ini tidak memberikan akses ke halaman admin.</p></section></section>
 <section id="memberDashboardPage" class="page"><div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div><div class="page-heading"><h2>⭐ Dashboard Member</h2><p>Selamat datang di Member Taurus Gaming.</p></div><section class="panel auth-card"><h3 class="panel-title">Profil Member</h3><div id="memberSummary" class="member-summary">Memuat data member...</div><p class="small muted">Kamu tetap bisa melihat jadwal dan melakukan booking tanpa login. Dashboard ini merupakan area akun pelanggan.</p><button class="cta" onclick="showPage('schedulePage')">LIHAT JADWAL PS</button><button class="cta" onclick="memberLogout()">LOGOUT MEMBER</button></section></section>
+<section id="complaintPage" class="page">
+<div class="back-row"><button class="back-btn" onclick="goBack('homePage')">‹ Kembali ke Beranda</button></div>
+<div class="page-heading"><h2>📝 Keluhan Pelanggan</h2><p>Sampaikan keluhan atau kendala yang kamu alami. Pesan akan diteruskan ke admin Taurus Gaming.</p></div>
+<section class="panel">
+ <div class="field"><label for="complaintName">Nama kamu *</label><input id="complaintName" maxlength="80" placeholder="Masukkan nama"></div>
+ <div class="field"><label for="complaintBody">Keluhan *</label><textarea id="complaintBody" maxlength="2000" placeholder="Ceritakan keluhan atau kendala yang kamu alami..."></textarea></div>
+ <button id="sendComplaintButton" class="cta" onclick="sendCustomerComplaint()">KIRIM KELUHAN KE ADMIN</button>
+ <p id="complaintStatus" class="chat-status" role="status" aria-live="polite"></p>
+ <p class="button-note">Keluhan dikirim ke kotak Live Chat admin dengan penanda KELUHAN PELANGGAN.</p>
+</section>
+</section>
 <section id="chatPage" class="page">
 <div class="back-row"><button class="back-btn" onclick="leaveCustomerChat()">‹ Kembali</button></div>
 <div class="page-heading"><h2>💬 Live Chat Admin</h2><p>Konfirmasi booking melalui chat Taurus Gaming.</p></div>
@@ -176,7 +189,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
 <button type="button" onclick="sendCustomerChatMessage()">KIRIM</button>
 </div>
 <p id="customerChatUploadStatus" class="chat-status" role="status"></p>
-<p class="button-note">Riwayat chat dapat dilanjutkan dari perangkat dan browser yang sama selama 1 jam sejak aktivitas terakhir.</p>
+<p class="button-note">Riwayat chat dapat dilanjutkan dari perangkat dan browser yang sama maksimal 1 jam sejak booking web diajukan.</p>
 </div>
 </section>
 <div class="footer">TAURUS GAMING • Rental PlayStation • Main Game Favoritmu di Sini!<br>KP. Salakopi RT.03 RW.12, Desa/Kec. Haurwangi, Cianjur</div>
@@ -201,7 +214,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:14px 13px 30px}.page{display:n
  </div>
 </div>
 <script>
-"use strict";
+ "use strict";
 const SUPABASE_URL="https://ltweonnjprthtubnmaex.supabase.co";
 const SUPABASE_KEY="sb_publishable_y-FDI2U0y071DrGdynctlA_C-uNTvvC";
 const WHATSAPP_NUMBER="6283113359440";
@@ -483,6 +496,21 @@ async function uploadChatImage(file,sender){
  if(!data?.publicUrl)throw new Error('URL foto tidak berhasil dibuat.');
  return data.publicUrl;
 }
+async function sendCustomerComplaint(){
+ const name=$('complaintName').value.trim(),body=$('complaintBody').value.trim();
+ const status=$('complaintStatus'),button=$('sendComplaintButton');
+ if(!name||!body){alert('Isi nama dan keluhan terlebih dahulu.');return;}
+ button.disabled=true;status.textContent='Mengirim keluhan ke admin...';
+ try{
+  const token=makeCustomerChatToken();
+  const message='⚠️ KELUHAN PELANGGAN\nNama: '+name+'\n\nIsi keluhan:\n'+body;
+  const {error}=await db.rpc('taurus_chat_send_customer',{p_token:token,p_name:name,p_body:message});
+  if(error)throw error;
+  $('complaintBody').value='';
+  status.textContent='Keluhan berhasil dikirim ke admin Taurus Gaming. Terima kasih sudah memberi tahu kami.';
+ }catch(e){status.textContent='Keluhan belum berhasil dikirim: '+(e?.message||String(e));}
+ finally{button.disabled=false;}
+}
 async function loadCustomerChatMessages(){
  const root=$('customerChatMessages'),status=$('customerChatStatus');
  if(!root||!status)return;
@@ -527,7 +555,9 @@ async function sendCustomerChatImage(input){
 
 function leaveCustomerChat(){
  if(customerChatPoll){clearInterval(customerChatPoll);customerChatPoll=null}
- goBack("homePage");
+ // Tombol kembali dari Live Chat selalu menuju halaman utama agar menu riwayat terlihat lagi.
+ history.replaceState({page:"homePage",index:0},"",location.pathname+location.search);
+ renderPage("homePage");
 }
 async function loadCustomerPaymentSettings(){
  const box=$("customerPaymentInfo");if(!box)return;
@@ -600,7 +630,8 @@ async function initializeMember(){const {data,error}=await db.auth.getSession();
 $("customerChatInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendCustomerChatMessage()}});
 selectedDate=dateOffset(0);$("selectedDateText").textContent=formatDate(selectedDate);$("selectedDateText2").textContent=formatDate(selectedDate);if($("onsiteSelectedDateText"))$("onsiteSelectedDateText").textContent=formatDate(selectedDate);
 (async()=>{await Promise.all([initializeMember(),loadPrices(),loadStoreStatus(),refreshSchedule()]);setupRealtime();setInterval(refreshSchedule,20000);setInterval(loadPrices,60000);if(document.visibilityState==="visible")loadSnacks()})();
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refreshSchedule();loadStoreStatus()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){updateCustomerChatResume();refreshSchedule();loadStoreStatus()}});
+setInterval(updateCustomerChatResume,10000);
 </script>
 </body>
 </html>
